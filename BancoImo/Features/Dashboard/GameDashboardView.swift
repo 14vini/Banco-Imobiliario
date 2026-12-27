@@ -287,9 +287,13 @@ struct GameDashboardView: View {
     private var topNavBar: some View {
         Group {
             if isPadLayout {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    topNavBarContent
+                GeometryReader { geo in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        topNavBarContent
+                            .frame(minWidth: geo.size.width)
+                    }
                 }
+                .frame(height: 44)
             } else {
                 topNavBarContent
             }
@@ -298,12 +302,14 @@ struct GameDashboardView: View {
     }
     
     private var topNavBarContent: some View {
-        HStack(alignment: .center, spacing: isPadLayout ? 8 : 6) {
+        HStack(alignment: .center, spacing: isPadLayout ? 8 : 4) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("BANCO DIGITAL")
                     .font(.system(size: 10, weight: .black, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.85))
                     .tracking(1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 
                 HStack(spacing: 5) {
                     Circle()
@@ -316,6 +322,7 @@ struct GameDashboardView: View {
                     Text("\(viewModel.activePlayers.count) amigos")
                         .font(.system(size: 12, weight: .black, design: .rounded))
                         .foregroundStyle(Color.white)
+                        .lineLimit(1)
                 }
             }
             
