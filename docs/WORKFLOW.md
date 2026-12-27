@@ -68,6 +68,7 @@ Use [`scripts/verify.sh`](../scripts/verify.sh) (or the underlying `xcodebuild` 
 3. **Header & preview hygiene:** all `.swift` files keep the standard Xcode header (`//  FileName.swift` + `Created by`) and SwiftUI `View`s keep `#Preview`, enforced by `./scripts/verify.sh hygiene`.
 4. **Test isolation:** inject a fake `GameStorageServiceProtocol` in `GameViewModelTests` instead of touching shared `UserDefaults`.
 5. **Working-tree discipline:** check `git status --short` before staging; never commit generated caches (`.build*`, `scratch*`) or unrelated files.
+6. **3D rotation bug on iOS 27.2 simulator:** `rotation3DEffect(perspective:)` on a medallion with `.playful3DSurface` (offset extrusion + shadow) inflates the view into a giant diagonal artifact. Use `PlayfulFloat3DModifier` (2D offset + subtle scale/rotation) instead, and verify visually after any animation change.
 
 ## 6. Documentation ownership
 

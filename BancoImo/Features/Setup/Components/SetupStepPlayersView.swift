@@ -27,15 +27,16 @@ struct SetupStepPlayersView: View {
 
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
-                header
+                header.playfulEnter(delay: 0)
                 Spacer(minLength: 10)
-                stepContent
+                stepContent.playfulEnter(delay: 0.07)
                 Spacer(minLength: 8)
                 PlayfulPrimaryCTA(
                     title: canProceed ? "Avançar: Ajustes da Mesa" : "Adicione pelo menos 2 jogadores",
                     isEnabled: canProceed,
                     action: onNext
                 )
+                .playfulEnter(delay: 0.14)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 18)

@@ -144,7 +144,7 @@ struct GameDashboardView: View {
     
     private var ipadTwoColumnLayout: some View {
         VStack(spacing: 12) {
-            topNavBar
+            topNavBar.playfulEnter(delay: 0)
             
             HStack(alignment: .top, spacing: 20) {
                 // Coluna Esquerda: Cartão 3D Hero + Placar Compacto ao Lado + 4 Moedas + Dados + Extrato Inline
@@ -177,9 +177,11 @@ struct GameDashboardView: View {
                             )
                         }
                         .padding(.horizontal, 4)
+                        .playfulEnter(delay: 0.06)
                         
                         primaryActionConsole
                             .padding(.horizontal, 6)
+                            .playfulEnter(delay: 0.12)
                         
                         if viewModel.isDiceEnabled {
                             DiceRollerView(viewModel: viewModel)

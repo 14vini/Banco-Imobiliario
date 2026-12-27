@@ -28,13 +28,14 @@ struct SetupStepInitialBalanceView: View {
 
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
-                header
+                header.playfulEnter(delay: 0)
                 Spacer(minLength: 8)
-                stepContent
+                stepContent.playfulEnter(delay: 0.07)
                 Spacer(minLength: 8)
                 PlayfulPrimaryCTA(title: "Avançar: Adicionar Jogadores") {
                     onNext()
                 }
+                .playfulEnter(delay: 0.14)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 18)

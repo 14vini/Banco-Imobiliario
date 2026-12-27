@@ -147,6 +147,7 @@ struct PlayfulHeroCardView: View {
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                            .playfulBalancePop(trigger: player.balance)
                             .shadow(color: Color.black.opacity(0.12), radius: 1, x: 0, y: 1)
                         
                         Spacer()

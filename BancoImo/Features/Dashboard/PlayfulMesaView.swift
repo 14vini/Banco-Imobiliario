@@ -23,8 +23,16 @@ struct PlayfulMesaView: View {
     @State private var showHostModal = false
     @State private var toastMessage: String? = nil
     @State private var toastTask: Task<Void, Never>? = nil
+    @State private var diceRollTrigger: Int = 0
+    @State private var floatingDelta: FloatingDelta? = nil
 
     private enum TargetMode { case bank, friend }
+
+    private struct FloatingDelta: Identifiable {
+        let id = UUID()
+        let amount: Decimal
+        let isPositive: Bool
+    }
 
     private var activePlayer: Player {
         if let id = selectedPlayerId, let found = viewModel.players.first(where: { $0.id == id }) {
@@ -79,13 +87,13 @@ struct PlayfulMesaView: View {
                 GeometryReader { geo in
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
-                            header
+                            header.playfulEnter(delay: 0)
                             Spacer(minLength: 8)
-                            playerHero
+                            playerHero.playfulEnter(delay: 0.06)
                             Spacer(minLength: 10)
-                            maquininha
+                            maquininha.playfulEnter(delay: 0.12)
                             Spacer(minLength: 8)
-                            dock
+                            dock.playfulEnter(delay: 0.18)
                         }
                         .padding(.horizontal, 18)
                         .padding(.top, 12)
@@ -242,7 +250,8 @@ struct PlayfulMesaView: View {
                     icon: "banknote.fill",
                     value: activePlayer.balance.asCurrency,
                     caption: "Saldo",
-                    valueColor: PlayfulPalette.ink
+                    valueColor: PlayfulPalette.ink,
+                    delta: floatingDelta
                 )
 
                 VStack(spacing: 6) {
@@ -252,6 +261,7 @@ struct PlayfulMesaView: View {
                             color: activePlayer.color.color,
                             size: 72
                         )
+                        .playfulFloat3D()
                         Image(systemName: "star.fill")
                             .font(.system(size: 11, weight: .black))
                             .foregroundStyle(PlayfulPalette.inkDeep)
@@ -288,8 +298,9 @@ struct PlayfulMesaView: View {
                         }
                     }
                     Ellipse()
-                        .fill(PlayfulPalette.cobaltText.opacity(0.24))
+                        .fill(PlayfulPalette.cobaltText)
                         .frame(width: 54, height: 8)
+                        .playfulShadowPulse()
                 }
                 .frame(maxWidth: .infinity)
 
@@ -324,7 +335,13 @@ struct PlayfulMesaView: View {
         }
     }
 
-    private func statColumn(icon: String, value: String, caption: String, valueColor: Color) -> some View {
+    private func statColumn(
+        icon: String,
+        value: String,
+        caption: String,
+        valueColor: Color,
+        delta: FloatingDelta? = nil
+    ) -> some View {
         VStack(spacing: 2) {
             ZStack {
                 Circle().fill(PlayfulPalette.gold)
@@ -342,11 +359,20 @@ struct PlayfulMesaView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .playfulBalancePop(trigger: value)
             Text(caption)
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(PlayfulPalette.slateText)
         }
         .frame(maxWidth: .infinity)
+        .overlay(alignment: .top) {
+            if let delta {
+                PlayfulDeltaBadge(amount: delta.amount, isPositive: delta.isPositive) {
+                    withAnimation { floatingDelta = nil }
+                }
+                .offset(y: -18)
+            }
+        }
     }
 
     // MARK: - Maquininha BancoImo Pay
@@ -448,11 +474,13 @@ struct PlayfulMesaView: View {
 
                 Button {
                     if !viewModel.isDiceEnabled { viewModel.isDiceEnabled = true }
+                    diceRollTrigger += 1
                     viewModel.rollDice()
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "dice.fill")
                             .font(.system(size: 13, weight: .black))
+                            .playfulDiceTumble(trigger: diceRollTrigger)
                         Text("Dados")
                             .font(.system(size: 12, weight: .black, design: .rounded))
                     }
@@ -487,13 +515,15 @@ struct PlayfulMesaView: View {
             HStack(spacing: 10) {
                 Button {
                     guard enteredAmount > 0 else { return showToast("Digite um valor para receber") }
+                    let amount = enteredAmount
                     if targetMode == .friend, let other = nextPlayer {
-                        guard viewModel.transferMoney(from: other.id, to: activePlayer.id, amount: enteredAmount) else {
+                        guard viewModel.transferMoney(from: other.id, to: activePlayer.id, amount: amount) else {
                             return showToast("Não foi possível cobrar \(other.name)")
                         }
                     } else {
-                        viewModel.adjustBalance(for: activePlayer.id, delta: enteredAmount)
+                        viewModel.adjustBalance(for: activePlayer.id, delta: amount)
                     }
+                    floatingDelta = FloatingDelta(amount: amount, isPositive: true)
                     amountDigits = "0"
                 } label: {
                     HStack(spacing: 5) {
@@ -513,13 +543,15 @@ struct PlayfulMesaView: View {
 
                 Button {
                     guard enteredAmount > 0 else { return showToast("Digite um valor para pagar") }
+                    let amount = enteredAmount
                     if targetMode == .friend, let other = nextPlayer {
-                        guard viewModel.transferMoney(from: activePlayer.id, to: other.id, amount: enteredAmount) else {
+                        guard viewModel.transferMoney(from: activePlayer.id, to: other.id, amount: amount) else {
                             return showToast("Não foi possível pagar \(other.name)")
                         }
                     } else {
-                        viewModel.adjustBalance(for: activePlayer.id, delta: -enteredAmount)
+                        viewModel.adjustBalance(for: activePlayer.id, delta: -amount)
                     }
+                    floatingDelta = FloatingDelta(amount: amount, isPositive: false)
                     amountDigits = "0"
                 } label: {
                     HStack(spacing: 5) {
@@ -617,7 +649,9 @@ struct PlayfulMesaView: View {
         guard !players.isEmpty else { return }
         let currentIndex = players.firstIndex(where: { $0.id == activePlayer.id }) ?? 0
         let next = players[(currentIndex + 1) % players.count]
-        selectedPlayerId = next.id
+        withAnimation(PlayfulMotion.entrance) {
+            selectedPlayerId = next.id
+        }
         HapticManager.selection()
         SoundManager.play(.buttonTap)
         showToast("Vez de \(next.name)")

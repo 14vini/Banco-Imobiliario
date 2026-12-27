@@ -23,9 +23,9 @@ struct SetupStepReadyView: View {
 
             VStack(spacing: 0) {
                 Spacer(minLength: 8)
-                header
+                header.playfulEnter(delay: 0)
                 Spacer(minLength: 12)
-                stepContent
+                stepContent.playfulEnter(delay: 0.07)
                 Spacer(minLength: 8)
                 PlayfulPrimaryCTA(
                     title: "COMEÇAR PARTIDA",
@@ -39,6 +39,7 @@ struct SetupStepReadyView: View {
                         onStart()
                     }
                 )
+                .playfulEnter(delay: 0.14)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 18)
@@ -65,6 +66,7 @@ struct SetupStepReadyView: View {
                 .playful3DSurface(.white, cornerRadius: 27, depth: 4)
             }
             .frame(height: 76)
+            .playfulFloat3D()
         }
     }
 

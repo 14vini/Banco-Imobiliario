@@ -28,11 +28,11 @@ struct PlayfulLobbyView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                header
+                header.playfulEnter(delay: 0)
                 Spacer(minLength: 8)
-                stage
+                stage.playfulEnter(delay: 0.07)
                 Spacer(minLength: 8)
-                dock
+                dock.playfulEnter(delay: 0.14)
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -186,6 +186,7 @@ struct PlayfulLobbyView: View {
             .playful3DSurface(.white, cornerRadius: 18, depth: 6)
         }
         .frame(height: 118)
+        .playfulFloat3D()
     }
 
     private func modeTile(
