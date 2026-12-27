@@ -1,56 +1,83 @@
-# Execution Workflow — BancoImo
+# Lean Execution Workflow — BancoImo
 
-> Adapted from the BaseSales-style orchestration prompt. Keep it proportional: small tasks stay direct.
+`AGENTS.md` is the automatic entry point for every session. This document defines the project's orchestration, review, context-freshness, and quality guardrails—combining BaseSales's structured multi-agent rigor with a lean footprint suited to a native iOS app (no per-feature `.md` sprawl).
 
-## Default execution flow
+## 1. Load only relevant context
 
-1. Read `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DOMAIN.md` and check `git status` first.
-2. Investigate only gaps; do not re-derive known facts.
-3. Classify complexity:
-   - **Small / localized** → execute directly, then build + test.
-   - **Multi-file or risky** → write a short task contract, implement, then run an independent review pass.
-4. Preserve uncommitted user work; never overwrite files outside the agreed scope.
-5. Validate with `xcodebuild ... build` and `xcodebuild ... test` (commands in `docs/ARCHITECTURE.md`).
-6. Update docs only when behavior/architecture changed; record new decisions in `docs/DECISIONS.md`.
+Start with `git status --short`, `AGENTS.md`, and `docs/ARCHITECTURE.md`. Load additional files only on demand:
 
-## Agent registry (on demand only)
+| Task involves | Canonical source |
+| --- | --- |
+| Game rules, balances, persistence, transactions, P2P intents | `docs/DOMAIN.md` |
+| A trade-off, prior constraint, or changed architecture | `docs/DECISIONS.md` |
+| Visual reference for Stitch UI screens | `screens/` HTML mockups |
+| One named component or feature | That code path and its tests in `BancoImoTests/` |
 
-| ID | Specialty | Scope | Limitations |
-|---|---|---|---|
-| `coder` | SwiftUI / domain implementation | Explicitly listed files in the task contract | No touching WIP Dashboard files unless named; no new dependencies without approval |
-| `reviewer` | Independent verification | Read-only | Does not trust the executor's self-assessment; reports concrete defects |
+### Context freshness & invalidation
 
-One `coder` per exclusive file scope; no two agents modifying the same file. No agents for trivial changes.
+- `docs/ARCHITECTURE.md` and `docs/DOMAIN.md` record their source paths and `Validated: YYYY-MM-DD` date.
+- Do not rediscover facts that are already validated unless the code in question is changing or contradicts the doc.
+- **Invalidation rule:** whenever a change alters module layout, design tokens, game rules, persistence, P2P packets, or build commands, update the single canonical doc in the **same commit**. Never duplicate facts across files or scatter planning docs inside `BancoImo/`.
 
-## Task contract (non-trivial tasks)
+## 2. Complexity tiers & orchestration
 
+| Complexity | Examples | Process |
+| --- | --- | --- |
+| **Localized** | Copy tweak, single-view bugfix, focused test | Direct execution, no contract, no subagents |
+| **Intermediate** | Multi-file feature polish, single-screen UI pass, new rule + tests | Short contract, single owner, full build/test check |
+| **Complex / Cross-cutting** | Multi-screen theme overhaul, architecture/model/P2P refactor | Short contract + parallel `coder` tasks on **disjoint scopes** + consolidation + independent read-only `reviewer` |
+
+Parallelize **only** when tasks are independent, file scopes are mutually exclusive, and coordination overhead is justified. Never assign two writers to the same file.
+
+## 3. Short task contract & agent roles
+
+Use this contract for Intermediate and Complex tasks:
+
+```text
+objective:  measurable outcome
+scope:      exclusive files allowed to change
+invariants: behavior/tokens that must not break
+acceptance: exact build, test, or simulator checks
 ```
-task_id:            e.g. DOM-01-rent-tests
-objective:          one measurable outcome
-context:            docs/ and files to read
-scope:              files allowed to create/modify
-constraints:        preserve existing behavior, no new deps, no rewrites
-dependencies:       wait for X
-deliverables:       code + tests
-acceptance_criteria: build passes, tests pass, specific behavior verified
-priority:           high | medium | low
-```
 
-**Agent report**: status, summary, files consulted, files modified, decisions, discoveries, problems, reusable info, next recommendations. Vague "done" is not accepted without build/test evidence.
+### Lean agent registry (on demand only)
 
-## Task lifecycle & retries
+| Role | Access | Rules | Required report |
+| --- | --- | --- | --- |
+| `coder` | Read/write inside contracted `scope` | Never edit outside `scope`; no unapproved dependencies; preserve unrelated dirty files | `status \| summary \| files_changed \| validation_run \| discoveries_or_risks` |
+| `reviewer` | Read-only + read-only validation commands | Never edits files; does not trust executor self-reports; cites `file:line` or command output | Same, plus issues classified as **blocking** vs **suggestion** |
 
-`Pending → Assigned → Running → Completed | Failed | Blocked | Needs Review`
+Vague reports ("done") without concrete validation output are not accepted.
 
-On failure: diagnose root cause → retry only the affected step → preserve prior discoveries → cap attempts (max 2 retries before escalating to the user). No infinite loops.
+## 4. Validation & retry policy
 
-## Context & memory rules
+Use [`scripts/verify.sh`](../scripts/verify.sh) (or the underlying `xcodebuild` commands in `docs/ARCHITECTURE.md`):
 
-- Global knowledge: `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`.
-- Domain knowledge: `docs/DOMAIN.md`.
-- Task context: inline in the conversation / contract; do not scatter planning files inside `BancoImo/`.
-- Important facts note origin + validation date; invalidate when related code changes.
+| Change type | Required check |
+| --- | --- |
+| Docs / workflow / scripts | `./scripts/verify.sh hygiene` |
+| SwiftUI views / DesignSystem / Dark mode | `./scripts/verify.sh quick` + `./scripts/verify.sh visual` when visual contrast/layout changed |
+| Core models, `GameViewModel`, persistence, P2P | `./scripts/verify.sh all` |
 
-## Quality signals (lightweight)
+**Retry cap:** on failure, diagnose the smallest failing layer, preserve useful findings, and retry only that layer. After **2 unsuccessful focused retries**, stop and report the blocker with the exact command output.
 
-Track only what matters for this project: build success, test pass rate, rework count, and whether decisions stayed documented. Avoid heavy metric ceremonies.
+## 5. Recorded pitfalls (guardrails)
+
+1. **Dark-mode token inversion:** `PlayfulPalette.ink` becomes `#F5F7FC` in dark mode. Always use `PlayfulPalette.inkDeep` on fixed bright/gold/yellow badges, chips, and buttons, and pair `List` modals over `PlayfulStage` gradients with `.scrollContentBackground(.hidden)`.
+2. **Build ≠ visual pass:** `xcodebuild` cannot catch contrast regressions, clipped labels, or light-mode bevel ghosting. Use `./scripts/verify.sh visual` for UI changes.
+3. **Header & preview hygiene:** all `.swift` files keep the standard Xcode header (`//  FileName.swift` + `Created by`) and SwiftUI `View`s keep `#Preview`, enforced by `./scripts/verify.sh hygiene`.
+4. **Test isolation:** inject a fake `GameStorageServiceProtocol` in `GameViewModelTests` instead of touching shared `UserDefaults`.
+5. **Working-tree discipline:** check `git status --short` before staging; never commit generated caches (`.build*`, `scratch*`) or unrelated files.
+
+## 6. Documentation ownership
+
+| What changed | Update |
+| --- | --- |
+| Structure, source locations, DesignSystem paths, toolchain, QA scripts | `docs/ARCHITECTURE.md` |
+| Rules, model semantics, persistence, P2P intents | `docs/DOMAIN.md` |
+| Durable trade-off or project constraint | `docs/DECISIONS.md` |
+| Delivery process, orchestration, or recorded pitfalls | `docs/WORKFLOW.md` or `AGENTS.md` |
+
+## 7. Handoff standard
+
+Every handoff states: **outcome**, **files changed**, **validation actually run**, and **remaining risks**. Code edited without verification is not finished.
