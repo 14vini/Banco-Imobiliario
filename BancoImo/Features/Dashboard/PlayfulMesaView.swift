@@ -66,11 +66,10 @@ struct PlayfulMesaView: View {
                             Spacer(minLength: 8)
                             dock
                         }
-                        .frame(minHeight: geo.size.height)
                         .padding(.horizontal, 18)
                         .padding(.top, 12)
                         .padding(.bottom, 14)
-                        .frame(maxWidth: 440)
+                        .frame(maxWidth: 440, minHeight: geo.size.height)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                 }
@@ -101,6 +100,9 @@ struct PlayfulMesaView: View {
                 }
             }
             .onDisappear { toastTask?.cancel() }
+            .onChange(of: activePlayerForTransaction) { _, newValue in
+                if newValue == nil { pendingFriendAmount = 0 }
+            }
             .confirmationDialog(
                 "Encerrar Partida",
                 isPresented: $viewModel.showResetConfirmation,

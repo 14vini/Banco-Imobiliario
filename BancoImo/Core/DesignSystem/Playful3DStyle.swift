@@ -19,8 +19,8 @@ enum Playful3DKind: Sendable {
 
     var face: Color {
         switch self {
-        case .white: return .white
-        case .dark: return PlayfulPalette.ink
+        case .white: return PlayfulPalette.surface
+        case .dark: return PlayfulPalette.darkSurface
         case .emerald: return PlayfulPalette.emerald
         case .gold: return PlayfulPalette.gold
         case .crimson: return PlayfulPalette.crimson
@@ -45,8 +45,13 @@ enum Playful3DKind: Sendable {
         self == .white ? PlayfulPalette.slateBorder : nil
     }
 
-    var highlightOpacity: Double {
-        self == .dark ? 0.24 : (self == .white ? 0.95 : 0.45)
+    var highlight: Color {
+        switch self {
+        case .dark: return Color.white.opacity(0.24)
+        case .white: return PlayfulPalette.adaptive(light: Color.white.opacity(0.95),
+                                                   dark: Color.white.opacity(0.10))
+        default: return Color.white.opacity(0.45)
+        }
     }
 }
 
@@ -66,7 +71,7 @@ struct Playful3DButtonStyle: ButtonStyle {
                     .fill(kind.face)
                     .overlay(
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .strokeBorder(Color.white.opacity(kind.highlightOpacity), lineWidth: 1.4)
+                            .strokeBorder(kind.highlight, lineWidth: 1.4)
                             .padding(1)
                     )
                     .overlay(
@@ -108,7 +113,7 @@ private struct Playful3DSurfaceModifier: ViewModifier {
                     .fill(kind.face)
                     .overlay(
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .strokeBorder(Color.white.opacity(kind.highlightOpacity), lineWidth: 1.4)
+                            .strokeBorder(kind.highlight, lineWidth: 1.4)
                             .padding(1)
                     )
                     .overlay(
@@ -138,7 +143,7 @@ struct PlayfulPosterTitle: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(ink)
-            .shadow(color: .white.opacity(ink == .white ? 0.92 : 0.22), radius: 0, x: 0, y: 3)
+            .shadow(color: .white.opacity(0.75), radius: 0, x: 0, y: 3)
             .shadow(color: PlayfulPalette.goldDeep.opacity(0.28), radius: 12, x: 0, y: 8)
     }
 }
