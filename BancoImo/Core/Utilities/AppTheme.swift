@@ -83,6 +83,38 @@ enum AppTheme {
         strokeBlack
     }
     
+    // MARK: - Elevação Tátil 3D (Tokens de Design)
+    
+    /// Métricas e superfícies compartilhadas para manter o relevo 3D consistente em cartões e controles.
+    enum Elevation {
+        static let cardRadius: CGFloat = 20
+        static let cardDepth: CGFloat = 6
+        static let controlRadius: CGFloat = 16
+        static let controlDepth: CGFloat = 4.5
+        static let outlineWidth: CGFloat = 1.8
+        static let softOutlineWidth: CGFloat = 1.3
+        
+        /// Cor da base extrudada de cartões claros/scuros, adaptativa ao tema do sistema.
+        static var surfaceDepth: Color {
+            Color(uiColor: UIColor { traitCollection in
+                traitCollection.userInterfaceStyle == .dark
+                ? UIColor(red: 0.07, green: 0.09, blue: 0.15, alpha: 1.0)
+                : UIColor(red: 0.78, green: 0.81, blue: 0.89, alpha: 1.0)
+            })
+        }
+        
+        /// Luz especular sutil no topo das superfícies 3D.
+        static let specularColor: Color = Color.white.opacity(0.42)
+        
+        static var specular: LinearGradient {
+            LinearGradient(
+                colors: [specularColor, Color.white.opacity(0.06), Color.clear],
+                startPoint: .top,
+                endPoint: .center
+            )
+        }
+    }
+    
     // MARK: - Cores Semânticas Dedicadas para Ações 3D (Reconhecimento Instantâneo)
     
     /// 🟢 VERDE ESMERALDA = Receber Salário / Início (+2.000)

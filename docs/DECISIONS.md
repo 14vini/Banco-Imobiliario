@@ -9,4 +9,5 @@
 | 2026-12-26 | Keep money as `Decimal`, not integer cents | Whole codebase, `GameConfig` JSON, and `GameSyncPacket` use `Decimal`; conversion is a rewrite with no current benefit | Accepted |
 | 2026-12-26 | Keep fixed board/rule enums; no white-label config layer | Offline board game with fixed Brazilian rules and no multi-tenant stores | Accepted |
 | 2026-12-26 | Add lean `docs/` + `BancoImoTests` XCTest target | Domain logic (rent, undo, persistence, history) has no automated coverage; `GameStorageServiceProtocol` already enables injection | Implementing |
-| 2026-12-26 | Default to direct execution; `coder` + `reviewer` only when task complexity warrants | Avoid agent overhead on small, single-target changes | Accepted |
+| 2026-12-26 | Default to direct execution; independent `reviewer` sub-agent for non-trivial passes like design/UI | Avoid agent overhead on small changes while keeping independent verification for risky work | Accepted |
+| 2026-12-26 | Unify 3D elevation in `AppTheme.Elevation` tokens; keep extruded edges, black outlines and quieter chrome | Cleaner, more elegant 3D aesthetic without rewriting the WIP Dashboard refactor or changing behavior | Accepted |

@@ -7,8 +7,9 @@
 
 import SwiftUI
 
-/// Dashboard principal da partida com estética lúdica Neo-Brutalist (estilo MyWallet),
-/// suporte adaptativo total para iPad e iPhone, Cartão 3D Inclinado, Moedas de Ação Amarelas, Cronômetro, Áudio FX e Desfazer.
+/// Dashboard principal da partida com estética tátil 3D Neo-Brutalist,
+/// suporte adaptativo para iPad e iPhone, cartão hero extrudado, console de ações em relevo,
+/// cronômetro, áudio FX e desfazer.
 struct GameDashboardView: View {
     @Bindable var viewModel: GameViewModel
     
@@ -93,14 +94,7 @@ struct GameDashboardView: View {
                     .zIndex(100)
                 }
                 
-                // MARK: - Dock Flutuante (Apenas iPhone)
-                if !isPadLayout {
-                    VStack {
-                        Spacer()
-                        floatingBottomDock
-                    }
-                    .zIndex(50)
-                }
+
             }
             .navigationBarHidden(true)
             // Diálogo de confirmação de reset
@@ -191,8 +185,8 @@ struct GameDashboardView: View {
                         }
                         .padding(.horizontal, 4)
                         
-                        // 2. 5 Moedas 3D de Ação Rápida
-                        fiveActionCoinsRow
+                        // 2. Console de Ações Principais
+                        primaryActionConsole
                             .padding(.horizontal, 6)
                         
                         // 3. Dados Virtuais (se ativados)
@@ -257,8 +251,8 @@ struct GameDashboardView: View {
                     }
                 )
                 
-                // 5 Moedas de Ação Amarelas com Contorno Preto
-                fiveActionCoinsRow
+                // Console de Ações Principais
+                primaryActionConsole
                 
                 // Dados Virtuais (se ativados)
                 if viewModel.isDiceEnabled {
@@ -283,7 +277,7 @@ struct GameDashboardView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
-            .padding(.bottom, 70)
+            .padding(.bottom, 24)
         }
     }
     
@@ -329,9 +323,9 @@ struct GameDashboardView: View {
             .background(Color.white)
             .clipShape(Capsule())
             .overlay(
-                Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
             )
-            .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+            .shadow(color: Color.black.opacity(0.08), radius: 2, x: 0, y: 1)
             
             // Botão Desfazer (Undo)
             Button {
@@ -353,7 +347,7 @@ struct GameDashboardView: View {
                 .background(viewModel.canUndo ? AppTheme.actionYellow : Color.white.opacity(0.6))
                 .clipShape(Capsule())
                 .overlay(
-                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                 )
             }
             .disabled(!viewModel.canUndo)
@@ -385,7 +379,7 @@ struct GameDashboardView: View {
                 .background(multipeerService.connectedDevices.isEmpty ? AppTheme.actionYellow : AppTheme.actionGreen)
                 .clipShape(Capsule())
                 .overlay(
-                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                 )
             }
             
@@ -412,7 +406,7 @@ struct GameDashboardView: View {
                     .background(viewModel.isDiceEnabled ? AppTheme.actionYellow : Color.white)
                     .clipShape(Capsule())
                     .overlay(
-                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                     )
                 }
                 
@@ -424,16 +418,17 @@ struct GameDashboardView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "building.2.fill")
                             .font(.system(size: 11, weight: .black))
+                            .foregroundStyle(AppTheme.actionBlue)
                         Text("Imóveis")
                             .font(.caption.weight(.black))
+                            .foregroundStyle(AppTheme.strokeBlack)
                     }
-                    .foregroundStyle(AppTheme.strokeBlack)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 6)
-                    .background(AppTheme.actionBlue.opacity(0.2))
+                    .background(Color.white)
                     .clipShape(Capsule())
                     .overlay(
-                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                     )
                 }
                 
@@ -445,16 +440,17 @@ struct GameDashboardView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "chart.line.uptrend.xyaxis")
                             .font(.system(size: 11, weight: .black))
+                            .foregroundStyle(AppTheme.actionPurple)
                         Text("Extrato")
                             .font(.caption.weight(.black))
+                            .foregroundStyle(AppTheme.strokeBlack)
                     }
-                    .foregroundStyle(AppTheme.strokeBlack)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 6)
-                    .background(AppTheme.actionPurple.opacity(0.2))
+                    .background(Color.white)
                     .clipShape(Capsule())
                     .overlay(
-                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                     )
                 }
                 
@@ -474,7 +470,7 @@ struct GameDashboardView: View {
                         .background(Color.white)
                         .clipShape(Circle())
                         .overlay(
-                            Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                            Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                         )
                 }
                 
@@ -490,7 +486,7 @@ struct GameDashboardView: View {
                         .background(Color.white)
                         .clipShape(Circle())
                         .overlay(
-                            Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                            Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                         )
                 }
             }
@@ -504,74 +500,152 @@ struct GameDashboardView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "pause.fill")
                         .font(.system(size: 9, weight: .black))
-                    Text("Pausar")
-                        .font(.system(size: 11.5, weight: .black, design: .rounded))
+                    if isPadLayout {
+                        Text("Pausar")
+                            .font(.system(size: 11.5, weight: .black, design: .rounded))
+                    }
                 }
                 .foregroundStyle(AppTheme.strokeBlack)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.white)
-                .clipShape(Capsule())
+                .padding(.horizontal, isPadLayout ? 10 : 0)
+                .padding(.vertical, isPadLayout ? 6 : 0)
+                .frame(width: isPadLayout ? nil : 30, height: isPadLayout ? nil : 30)
                 .overlay(
-                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                    Group {
+                        if isPadLayout {
+                            Capsule().fill(Color.white)
+                                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth))
+                        } else {
+                            Circle().fill(Color.white)
+                                .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth))
+                        }
+                    }
                 )
-                .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+                .shadow(color: Color.black.opacity(0.08), radius: 2, x: 0, y: 1)
             }
         }
         .padding(.top, 2)
     }
     
-    /// 5 Moedas 3D Táteis com Cores Dedicadas (🟢 Salário, 🔴 Pagar, 🏢 Imóveis, 🟡 Dados, 🟣 Extrato)
-    private var fiveActionCoinsRow: some View {
-        HStack(spacing: isPadLayout ? 12 : 8) {
-            // 1. 🟢 Salário +2.000 ao passar pelo Início
-            GameActionCoinButton(
-                icon: "plus.circle.fill",
-                label: "+2.000",
-                theme: .green
-            ) {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
-                    viewModel.receiveSalary(for: activePlayer.id)
+    /// Console Primário de Ações do Jogador Ativo (2 Principais + 2 Secundários)
+    private var primaryActionConsole: some View {
+        VStack(spacing: 10) {
+            // Linha Principal: Salário (+2.000) & Pagar / Transferir
+            HStack(spacing: 12) {
+                // 1. 🟢 Salário +2.000 ao passar pelo Início
+                Tactile3DButton(
+                    faceGradient: AppTheme.actionGreenGradient,
+                    depthColor: AppTheme.actionGreenDark,
+                    cornerRadius: AppTheme.Elevation.controlRadius + 2,
+                    depth: AppTheme.Elevation.controlDepth,
+                    strokeWidth: AppTheme.Elevation.outlineWidth,
+                    highlightColor: AppTheme.Elevation.specularColor,
+                    action: {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+                            viewModel.receiveSalary(for: activePlayer.id)
+                        }
+                    }
+                ) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 20, weight: .black))
+                        
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("+2.000")
+                                .font(.system(size: 16, weight: .black, design: .rounded))
+                            Text("Ponto de Partida")
+                                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                                .opacity(0.85)
+                        }
+                    }
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                }
+                
+                // 2. 🔴 Pagar / Transferir para Amigo ou Banco
+                Tactile3DButton(
+                    faceGradient: AppTheme.actionCoralGradient,
+                    depthColor: AppTheme.actionCoralDark,
+                    cornerRadius: AppTheme.Elevation.controlRadius + 2,
+                    depth: AppTheme.Elevation.controlDepth,
+                    strokeWidth: AppTheme.Elevation.outlineWidth,
+                    highlightColor: AppTheme.Elevation.specularColor,
+                    action: {
+                        activePlayerForTransaction = activePlayer
+                    }
+                ) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "dollarsign.arrow.circlepath")
+                            .font(.system(size: 20, weight: .black))
+                        
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Pagar")
+                                .font(.system(size: 16, weight: .black, design: .rounded))
+                            Text("Transferir / Taxa")
+                                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                                .opacity(0.85)
+                        }
+                    }
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
                 }
             }
             
-            // 2. 🔴 Pagar / Transferir para Amigo ou Banco
-            GameActionCoinButton(
-                icon: "dollarsign.arrow.circlepath",
-                label: "Pagar",
-                theme: .coral
-            ) {
-                activePlayerForTransaction = activePlayer
-            }
-            
-            // 3. 🏢 Imóveis & Títulos de Propriedade
-            GameActionCoinButton(
-                icon: "building.2.fill",
-                label: "Imóveis",
-                theme: .blue
-            ) {
-                showPropertiesSheet = true
-            }
-            
-            // 4. 🟡 Dados Virtuais (Lança ou Ativa)
-            GameActionCoinButton(
-                icon: "die.face.5.fill",
-                label: "Dados",
-                theme: .yellow
-            ) {
-                if !viewModel.isDiceEnabled {
-                    viewModel.isDiceEnabled = true
+            // Linha Secundária: Imóveis & Dados Virtuais
+            HStack(spacing: 10) {
+                // 3. 🏢 Imóveis & Títulos de Propriedade
+                Tactile3DButton(
+                    faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.95)], startPoint: .top, endPoint: .bottom),
+                    depthColor: AppTheme.actionWhiteDark,
+                    cornerRadius: 14,
+                    depth: 3.0,
+                    strokeWidth: AppTheme.Elevation.softOutlineWidth,
+                    highlightColor: Color.white.opacity(0.8),
+                    action: {
+                        showPropertiesSheet = true
+                    }
+                ) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "building.2.fill")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(AppTheme.actionBlue)
+                        Text("Imóveis & Cartas")
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundStyle(AppTheme.strokeBlack)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 38)
                 }
-                viewModel.rollDice()
-            }
-            
-            // 5. 🟣 Extrato & Gráficos
-            GameActionCoinButton(
-                icon: "chart.line.uptrend.xyaxis",
-                label: "Extrato",
-                theme: .purple
-            ) {
-                showTransactionHistory = true
+                
+                // 4. 🎲 Dados Virtuais (Lança ou Ativa)
+                Tactile3DButton(
+                    faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.95)], startPoint: .top, endPoint: .bottom),
+                    depthColor: AppTheme.actionWhiteDark,
+                    cornerRadius: 14,
+                    depth: 3.0,
+                    strokeWidth: AppTheme.Elevation.softOutlineWidth,
+                    highlightColor: Color.white.opacity(0.8),
+                    action: {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                            if !viewModel.isDiceEnabled {
+                                viewModel.isDiceEnabled = true
+                            }
+                            viewModel.rollDice()
+                        }
+                    }
+                ) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "die.face.5.fill")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(AppTheme.gameYellow)
+                        Text(viewModel.isDiceEnabled ? "Rolar Dados" : "Ativar Dados")
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundStyle(AppTheme.strokeBlack)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 38)
+                }
             }
         }
         .padding(.horizontal, 2)
@@ -603,7 +677,6 @@ struct GameDashboardView: View {
                         onSelect: {
                             withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                                 selectedPlayerId = player.id
-                                activePlayerForTransaction = player
                                 HapticManager.impact(.light)
                             }
                         },
@@ -624,118 +697,6 @@ struct GameDashboardView: View {
                 }
             }
         }
-    }
-    
-    /// Dock Flutuante na base da tela (iPhone)
-    private var floatingBottomDock: some View {
-        HStack(spacing: 12) {
-            // Imóveis & Títulos 3D
-            Tactile3DButton(
-                faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.93)], startPoint: .top, endPoint: .bottom),
-                depthColor: AppTheme.actionWhiteDark,
-                cornerRadius: 20,
-                depth: 4.0,
-                strokeWidth: 1.8,
-                highlightColor: Color.white.opacity(0.8),
-                action: {
-                    showPropertiesSheet = true
-                }
-            ) {
-                Image(systemName: "building.2.fill")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(AppTheme.actionBlue)
-                    .frame(width: 36, height: 32)
-            }
-            
-            // Extrato e Gráficos 3D
-            Tactile3DButton(
-                faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.93)], startPoint: .top, endPoint: .bottom),
-                depthColor: AppTheme.actionWhiteDark,
-                cornerRadius: 20,
-                depth: 4.0,
-                strokeWidth: 1.8,
-                highlightColor: Color.white.opacity(0.8),
-                action: {
-                    showTransactionHistory = true
-                }
-            ) {
-                Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(AppTheme.actionPurple)
-                    .frame(width: 36, height: 32)
-            }
-            
-            // Botão Desfazer Rápido 3D
-            Tactile3DButton(
-                faceGradient: viewModel.canUndo ? AppTheme.actionYellowGradient : LinearGradient(colors: [Color(white: 0.95), Color(white: 0.88)], startPoint: .top, endPoint: .bottom),
-                depthColor: viewModel.canUndo ? AppTheme.actionYellowDark : AppTheme.actionWhiteDark,
-                cornerRadius: 20,
-                depth: 4.0,
-                strokeWidth: 1.8,
-                highlightColor: Color.white.opacity(0.7),
-                action: {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                        viewModel.undoLastTransaction()
-                    }
-                }
-            ) {
-                Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 14, weight: .black))
-                    .foregroundStyle(viewModel.canUndo ? AppTheme.strokeBlack : Color.black.opacity(0.3))
-                    .frame(width: 36, height: 32)
-            }
-            .disabled(!viewModel.canUndo)
-            
-            // Botão Central: Pagar Rápido 3D
-            Tactile3DButton(
-                faceGradient: AppTheme.actionCoralGradient,
-                depthColor: AppTheme.actionCoralDark,
-                cornerRadius: 24,
-                depth: 5.0,
-                strokeWidth: 2.0,
-                highlightColor: Color.white.opacity(0.4),
-                action: {
-                    activePlayerForTransaction = activePlayer
-                }
-            ) {
-                HStack(spacing: 5) {
-                    Image(systemName: "dollarsign.arrow.circlepath")
-                        .font(.system(size: 15, weight: .black))
-                    Text("Pagar")
-                        .font(.system(size: 13.5, weight: .black, design: .rounded))
-                }
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 14)
-                .frame(height: 36)
-            }
-            
-            // Opções / Configurações 3D
-            Tactile3DButton(
-                faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.93)], startPoint: .top, endPoint: .bottom),
-                depthColor: AppTheme.actionWhiteDark,
-                cornerRadius: 20,
-                depth: 4.0,
-                strokeWidth: 1.8,
-                highlightColor: Color.white.opacity(0.8),
-                action: {
-                    showSettingsSheet = true
-                }
-            ) {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(AppTheme.strokeBlack)
-                    .frame(width: 36, height: 32)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Color.white.opacity(0.95))
-        .clipShape(Capsule())
-        .overlay(
-            Capsule().stroke(AppTheme.strokeBlack, lineWidth: 2)
-        )
-        .shadow(color: Color.black.opacity(0.2), radius: 10, x: 0, y: 5)
-        .padding(.bottom, 8)
     }
     
     // MARK: - Sheet de Configurações da Mesa
@@ -842,18 +803,24 @@ struct GameDashboardView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .frame(maxWidth: 420)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 2.2)
-        )
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(AppTheme.strokeBlack)
-                .offset(x: 3, y: 4.5)
+            ZStack {
+                RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                    .fill(AppTheme.Elevation.surfaceDepth)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                            .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
+                    )
+                    .offset(y: 4)
+                RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                    .fill(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                            .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
+                    )
+            }
         )
-        .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
+        .shadow(color: Color.black.opacity(0.12), radius: 9, x: 0, y: 5)
     }
     
     private func notificationColor(_ name: String) -> Color {

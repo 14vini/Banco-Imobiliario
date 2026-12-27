@@ -7,380 +7,423 @@
 
 import SwiftUI
 
-/// Componente de Extrato em Tempo Real embutido diretamente no Dashboard.
-/// Permite visualizar movimentações instantaneamente, filtrar por jogador e expandir registros inline.
+/// Categorias temáticas de eventos do jogo para filtragem rápida do extrato.
+enum StatementCategoryFilter: String, CaseIterable, Identifiable {
+    case all = "Todos"
+    case rents = "Aluguéis"
+    case salaries = "Salários"
+    case properties = "Imóveis"
+    case bank = "Banco"
+    
+    var id: String { rawValue }
+    
+    func matches(_ tx: Transaction) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .rents:
+            return tx.type == .rentPayment
+        case .salaries:
+            return tx.type == .salary
+        case .properties:
+            return tx.type == .propertyPurchase ||
+                   tx.type == .propertySale ||
+                   tx.type == .houseBuild ||
+                   tx.type == .houseSell ||
+                   tx.type == .propertyMortgage ||
+                   tx.type == .propertyUnmortgage
+        case .bank:
+            return tx.type == .bankDeposit ||
+                   tx.type == .bankPayment ||
+                   tx.type == .initialBalance ||
+                   tx.type == .bankruptcy
+        }
+    }
+}
+
+/// Extrato da Mesa em Tempo Real Limpo e Direto (Sem poluição ou excesso de textos).
 struct InlineStatementCardView: View {
     @Bindable var viewModel: GameViewModel
     var onOpenFullCharts: () -> Void
     
-    @State private var selectedPlayerFilter: UUID? = nil
+    @State private var selectedCategory: StatementCategoryFilter = .all
     @State private var isExpanded: Bool = false
+    @State private var expandedTransactionId: UUID? = nil
     
     // MARK: - Computed Properties
     
     private var filteredTransactions: [Transaction] {
-        viewModel.transactions(for: selectedPlayerFilter)
+        viewModel.transactions.filter { selectedCategory.matches($0) }
     }
     
     private var displayedTransactions: [Transaction] {
-        isExpanded ? filteredTransactions : Array(filteredTransactions.prefix(5))
+        isExpanded ? filteredTransactions : Array(filteredTransactions.prefix(4))
     }
     
     // MARK: - Body
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
+            // Cabeçalho Limpo
             headerSection
-                .padding(16)
             
-            if !viewModel.players.isEmpty {
-                playerFiltersSection
-                    .padding(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-            }
+            // Filtros Rápidos de Categoria
+            categoryFiltersBar
             
+            // Linhas do Extrato
             if filteredTransactions.isEmpty {
-                VStack{
-                    transactionsContentSection
-                }
+                emptyStateView
             } else {
-                ScrollView{
-                    transactionsContentSection
+                VStack(spacing: 6) {
+                    ForEach(displayedTransactions) { tx in
+                        let isLatest = tx.id == viewModel.transactions.first?.id
+                        let isRowExpanded = expandedTransactionId == tx.id
+                        
+                        cleanTransactionRow(tx, isLatest: isLatest, isExpanded: isRowExpanded)
+                    }
+                    
+                    if filteredTransactions.count > 4 {
+                        expandCollapseButton
+                    }
                 }
             }
-            
         }
-//        .padding(16)
+        .padding(14)
         .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
+            ZStack {
+                RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                    .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
+                RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                    .stroke(AppTheme.Elevation.specular, lineWidth: 1)
+                    .padding(1)
+            }
         )
-        .shadow(color: Color.black.opacity(0.07), radius: 8, x: 0, y: 4)
+        .background(
+            RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                .fill(AppTheme.Elevation.surfaceDepth)
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
+                        .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
+                )
+                .offset(y: 4)
+        )
+        .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 4)
     }
     
-    // MARK: - 1. Cabeçalho
+    // MARK: - 1. Cabeçalho Limpo
     
     private var headerSection: some View {
-        HStack(alignment: .center, spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(AppTheme.actionPurple.opacity(0.18))
-                    .frame(width: 32, height: 32)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(AppTheme.strokeBlack, lineWidth: 1.2)
-                    )
-                
-                Image(systemName: "list.bullet.rectangle.portrait.fill")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppTheme.actionPurple)
-            }
+        HStack(spacing: 8) {
+            Image(systemName: "list.bullet.rectangle.fill")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(AppTheme.actionPurple)
             
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 6) {
-                    Text("Extrato da Mesa")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
-                    
-                    Text("\(viewModel.transactions.count)")
-                        .font(.system(size: 11, weight: .black, design: .monospaced))
-                        .foregroundStyle(AppTheme.strokeBlack)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(AppTheme.actionYellow)
-                        .clipShape(Capsule())
-                        .overlay(
-                            Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1)
-                        )
-                }
-                
-                Text("Movimentações em tempo real")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(AppTheme.textSecondary)
-            }
+            Text("Extrato da Mesa")
+                .font(.system(size: 15, weight: .black, design: .rounded))
+                .foregroundStyle(AppTheme.strokeBlack)
+            
+            Text("\(viewModel.transactions.count)")
+                .font(.system(size: 10, weight: .black, design: .monospaced))
+                .foregroundStyle(AppTheme.strokeBlack)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(AppTheme.actionYellow)
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1))
             
             Spacer()
             
-            Button(action: onOpenFullCharts) {
+            Button {
+                SoundManager.play(.buttonTap)
+                HapticManager.selection()
+                onOpenFullCharts()
+            } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chart.line.uptrend.xyaxis")
-                        .font(.system(size: 11, weight: .black))
+                        .font(.system(size: 11, weight: .bold))
                     Text("Gráficos")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                 }
                 .foregroundStyle(AppTheme.strokeBlack)
                 .padding(.horizontal, 9)
-                .padding(.vertical, 5)
+                .padding(.vertical, 4.5)
                 .background(Color.white)
                 .clipShape(Capsule())
-                .overlay(
-                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.3)
-                )
-                .shadow(color: Color.black.opacity(0.06), radius: 2, x: 0, y: 1)
+                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
             }
             .buttonStyle(.plain)
         }
     }
     
-    // MARK: - 2. Filtro Horizontal por Jogador
+    // MARK: - 2. Filtros de Categoria
     
-    private var playerFiltersSection: some View {
+    private var categoryFiltersBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                filterChip(
-                    title: "Todos",
-                    count: viewModel.transactions.count,
-                    color: AppTheme.actionYellow,
-                    isSelected: selectedPlayerFilter == nil
-                ) {
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                        selectedPlayerFilter = nil
-                    }
-                    HapticManager.selection()
-                }
-                
-                ForEach(viewModel.players) { player in
-                    let count = viewModel.transactions(for: player.id).count
-                    filterChip(
-                        title: player.name,
-                        count: count,
-                        color: player.color.color,
-                        isSelected: selectedPlayerFilter == player.id
-                    ) {
+                ForEach(StatementCategoryFilter.allCases) { category in
+                    let isSelected = selectedCategory == category
+                    Button {
                         withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                            selectedPlayerFilter = player.id
+                            selectedCategory = category
                         }
                         HapticManager.selection()
+                    } label: {
+                        Text(category.rawValue)
+                            .font(.system(size: 11, weight: isSelected ? .black : .bold, design: .rounded))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4.5)
+                            .background(isSelected ? AppTheme.actionYellow : Color.black.opacity(0.045))
+                            .foregroundStyle(AppTheme.strokeBlack)
+                            .clipShape(Capsule())
+                            .overlay(
+                                Capsule().stroke(
+                                    AppTheme.strokeBlack,
+                                    lineWidth: isSelected ? AppTheme.Elevation.softOutlineWidth : 0.6
+                                )
+                            )
                     }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.vertical, 2)
         }
     }
     
-    // MARK: - 3. Lista e Estados de Transação
+    // MARK: - 3. Linha Limpa de Transação (1 a 2 linhas legíveis)
     
-    @ViewBuilder
-    private var transactionsContentSection: some View {
-        if filteredTransactions.isEmpty {
-            emptyStateView
-        } else {
-            VStack(spacing: 8) {
-                ForEach(displayedTransactions) { tx in
-                    inlineTransactionRow(tx)
+    private func cleanTransactionRow(_ tx: Transaction, isLatest: Bool, isExpanded: Bool) -> some View {
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    expandedTransactionId = (expandedTransactionId == tx.id) ? nil : tx.id
                 }
-                
-                if filteredTransactions.count > 5 {
-                    expandCollapseButton
-                        .padding(.horizontal)
+                HapticManager.selection()
+            } label: {
+                HStack(spacing: 8) {
+                    // Ícone de tipo
+                    ZStack {
+                        Circle()
+                            .fill(txColor(tx.type).opacity(0.18))
+                            .frame(width: 26, height: 26)
+                            .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                        
+                        Image(systemName: tx.type.iconName)
+                            .font(.system(size: 10.5, weight: .bold))
+                            .foregroundStyle(txColor(tx.type))
+                    }
+                    
+                    // Texto Principal: Quem ➔ Quem
+                    VStack(alignment: .leading, spacing: 2) {
+                        flowActorsText(tx)
+                        
+                        // Detalhe secundário sutil (apenas se for imóvel)
+                        if let prop = tx.propertyName {
+                            Text(prop + (tx.newHousesCount ?? 0 > 0 ? " • \(tx.newHousesCount!)🏠" : ""))
+                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    
+                    Spacer(minLength: 4)
+                    
+                    // Valor e Horário
+                    VStack(alignment: .trailing, spacing: 1) {
+                        if tx.type != .bankruptcy {
+                            Text(txAmountPrefix(tx.type) + tx.amount.asCurrency)
+                                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                .foregroundStyle(txAmountColor(tx.type))
+                                .monospacedDigit()
+                        } else {
+                            Text("FALÊNCIA")
+                                .font(.system(size: 10, weight: .heavy))
+                                .foregroundStyle(AppTheme.actionCoral)
+                        }
+                        
+                        Text(tx.formattedTime)
+                            .font(.system(size: 9, weight: .medium, design: .monospaced))
+                            .foregroundStyle(AppTheme.textSecondary)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+            }
+            .buttonStyle(.plain)
+            
+            // Detalhe Expansível ao Tocar (Sem enrolação)
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 4) {
+                    Divider()
+                        .padding(.horizontal, 10)
+                    
+                    Text(tx.subtitle)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                    
+                    if isLatest && viewModel.canUndo {
+                        Button {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                viewModel.undoLastTransaction()
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.uturn.backward")
+                                Text("Desfazer esta jogada")
+                            }
+                            .font(.system(size: 11, weight: .black, design: .rounded))
+                            .foregroundStyle(AppTheme.strokeBlack)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                            .background(AppTheme.actionYellow)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppTheme.strokeBlack, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 6)
+                    }
                 }
             }
-            .padding(.bottom, 26 )
         }
+        .background(isLatest ? AppTheme.actionYellow.opacity(0.1) : Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(isLatest ? AppTheme.actionYellowDark : AppTheme.strokeBlack.opacity(0.14), lineWidth: isLatest ? 1.6 : 0.8)
+        )
     }
     
-    private var emptyStateView: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "doc.text.magnifyingglass")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(AppTheme.textSecondary.opacity(0.5))
-                .padding(.top, 6)
-            
-            Text("Nenhuma movimentação registrada")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(AppTheme.textPrimary)
-            
-            Text("Os pagamentos, salários e transferências serão exibidos aqui instantaneamente.")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(AppTheme.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 6)
+    // MARK: - Linha Direcional de Atores
+    
+    @ViewBuilder
+    private func flowActorsText(_ tx: Transaction) -> some View {
+        HStack(spacing: 4) {
+            switch tx.type {
+            case .salary, .bankDeposit:
+                Text("Banco")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 8, weight: .black))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Text(tx.receiverName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                
+            case .bankPayment, .houseBuild, .propertyPurchase, .propertyUnmortgage:
+                Text(tx.senderName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 8, weight: .black))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Text("Banco")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                
+            case .houseSell, .propertyMortgage:
+                Text("Banco")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 8, weight: .black))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Text(tx.senderName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                
+            case .transfer, .rentPayment, .propertySale:
+                Text(tx.senderName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 8, weight: .black))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Text(tx.receiverName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                
+            case .bankruptcy:
+                Text(tx.senderName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                Text("faliu")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(AppTheme.actionCoral)
+                
+            case .initialBalance:
+                Text("Início")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 8, weight: .black))
+                    .foregroundStyle(AppTheme.textSecondary)
+                Text(tx.receiverName ?? "Jogador")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+            }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .background(Color.white.opacity(0.6))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .foregroundStyle(AppTheme.strokeBlack)
+        .lineLimit(1)
     }
+    
+    // MARK: - Botão Expandir / Recolher
     
     private var expandCollapseButton: some View {
         Button {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                 isExpanded.toggle()
             }
             HapticManager.selection()
         } label: {
-            HStack(spacing: 6) {
-                Text(isExpanded ? "Mostrar Menos" : "Ver Todas as \(filteredTransactions.count) Jogadas")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                
+            HStack(spacing: 4) {
+                Text(isExpanded ? "Mostrar menos" : "Ver todas as \(filteredTransactions.count) jogadas")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                    .font(.system(size: 10, weight: .black))
+                    .font(.system(size: 9, weight: .black))
             }
             .foregroundStyle(AppTheme.strokeBlack)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(Color.black.opacity(0.04))
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(AppTheme.strokeBlack.opacity(0.2), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 4)
-    }
-    
-    // MARK: - Linha de Transação Compacta
-    
-    private func inlineTransactionRow(_ tx: Transaction) -> some View {
-        HStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(txIconBackground(tx.type))
-                    .frame(width: 32, height: 32)
-                    .overlay(
-                        Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2)
-                    )
-                
-                Image(systemName: tx.type.iconName)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(txIconForeground(tx.type))
-            }
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text(tx.title)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundStyle(AppTheme.textPrimary)
-                    .lineLimit(1)
-                
-                Text(tx.subtitle)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(AppTheme.textSecondary)
-                    .lineLimit(1)
-            }
-            
-            Spacer(minLength: 4)
-            
-            VStack(alignment: .trailing, spacing: 1) {
-                if tx.type != .bankruptcy {
-                    Text(txAmountPrefix(tx.type) + tx.amount.asCurrency)
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundStyle(txAmountColor(tx.type))
-                }
-                
-                Text(tx.formattedTime)
-                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(AppTheme.textSecondary.opacity(0.8))
-            }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(AppTheme.strokeBlack.opacity(0.12), lineWidth: 1)
-        )
-        .padding(.horizontal)
-    }
-    
-    // MARK: - Componente de Chip
-    
-    private func filterChip(
-        title: String,
-        count: Int,
-        color: Color,
-        isSelected: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: 5) {
-                Circle()
-                    .fill(color)
-                    .frame(width: 7, height: 7)
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 0.8))
-                
-                Text(title)
-                    .font(.system(size: 11, weight: isSelected ? .heavy : .bold, design: .rounded))
-                
-                Text("\(count)")
-                    .font(.system(size: 10, weight: .black, design: .monospaced))
-                    .foregroundStyle(isSelected ? AppTheme.strokeBlack : AppTheme.textSecondary)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(isSelected ? AppTheme.actionYellow : Color.white)
-            .foregroundStyle(AppTheme.strokeBlack)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule().stroke(AppTheme.strokeBlack, lineWidth: isSelected ? 1.5 : 1)
-            )
-            .shadow(color: Color.black.opacity(isSelected ? 0.08 : 0.02), radius: 2, x: 0, y: 1)
+            .padding(.vertical, 6)
+            .background(Color.black.opacity(0.03))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppTheme.strokeBlack.opacity(0.15), lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
     
-    // MARK: - Cores e Auxiliares
+    // MARK: - Estado Vazio
     
-    private func txIconBackground(_ type: TransactionType) -> Color {
-        switch type {
-        case .salary, .bankDeposit, .propertyMortgage, .houseSell:
-            return AppTheme.actionGreen.opacity(0.2)
-        case .bankPayment, .houseBuild, .propertyUnmortgage:
-            return AppTheme.actionCoral.opacity(0.2)
-        case .propertyPurchase, .propertySale:
-            return AppTheme.actionBlue.opacity(0.2)
-        case .transfer, .rentPayment:
-            return AppTheme.actionPurple.opacity(0.2)
-        case .initialBalance:
-            return AppTheme.actionYellow.opacity(0.25)
-        case .bankruptcy:
-            return Color.black.opacity(0.1)
-        }
+    private var emptyStateView: some View {
+        Text("Nenhuma movimentação registrada")
+            .font(.system(size: 12, weight: .bold, design: .rounded))
+            .foregroundStyle(AppTheme.textSecondary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
     }
     
-    private func txIconForeground(_ type: TransactionType) -> Color {
+    // MARK: - Auxiliares de Cor
+    
+    private func txColor(_ type: TransactionType) -> Color {
         switch type {
-        case .salary, .bankDeposit, .propertyMortgage, .houseSell:
-            return AppTheme.actionGreen
-        case .bankPayment, .houseBuild, .propertyUnmortgage:
-            return AppTheme.actionCoral
-        case .propertyPurchase, .propertySale:
-            return AppTheme.actionBlue
-        case .transfer, .rentPayment:
-            return AppTheme.actionPurple
-        case .initialBalance:
-            return AppTheme.strokeBlack
-        case .bankruptcy:
-            return Color.red
+        case .salary, .bankDeposit: return AppTheme.actionGreen
+        case .bankPayment, .houseBuild, .propertyUnmortgage: return AppTheme.actionCoral
+        case .propertyPurchase, .propertySale: return AppTheme.actionBlue
+        case .transfer, .rentPayment: return AppTheme.actionPurple
+        case .houseSell, .propertyMortgage, .initialBalance: return AppTheme.actionYellow
+        case .bankruptcy: return Color.red
         }
     }
     
     private func txAmountColor(_ type: TransactionType) -> Color {
         switch type {
-        case .salary, .bankDeposit, .propertyMortgage, .houseSell:
-            return AppTheme.actionGreen
-        case .bankPayment, .houseBuild, .propertyUnmortgage, .propertyPurchase:
-            return AppTheme.actionCoral
-        case .transfer, .rentPayment, .propertySale:
-            return AppTheme.strokeBlack
-        case .initialBalance:
-            return AppTheme.textSecondary
-        case .bankruptcy:
-            return Color.gray
+        case .salary, .bankDeposit: return AppTheme.actionGreen
+        case .bankPayment, .houseBuild, .propertyPurchase, .propertyUnmortgage: return AppTheme.actionCoral
+        case .transfer, .rentPayment, .propertySale: return AppTheme.strokeBlack
+        case .initialBalance, .houseSell, .propertyMortgage: return AppTheme.textSecondary
+        case .bankruptcy: return Color.gray
         }
     }
     
     private func txAmountPrefix(_ type: TransactionType) -> String {
         switch type {
-        case .salary, .bankDeposit, .propertyMortgage, .houseSell:
-            return "+"
-        case .bankPayment, .houseBuild, .propertyUnmortgage, .propertyPurchase:
-            return "-"
-        case .transfer, .propertySale, .rentPayment, .initialBalance, .bankruptcy:
-            return ""
+        case .salary, .bankDeposit, .houseSell, .propertyMortgage: return "+"
+        case .bankPayment, .houseBuild, .propertyPurchase, .propertyUnmortgage: return "-"
+        case .transfer, .propertySale, .rentPayment, .initialBalance, .bankruptcy: return ""
         }
     }
 }
@@ -392,8 +435,23 @@ struct InlineStatementCardView: View {
         Player(name: "Mariana", balance: 2100, color: .purple)
     ]
     vm.transactions = [
-        Transaction(type: .salary, amount: 200, receiverName: "Kauã", title: "Passou pelo Início (+200)", subtitle: "Kauã recebeu o salário do Banco"),
-        Transaction(type: .bankPayment, amount: 150, senderName: "Mariana", title: "Pago ao Banco", subtitle: "Mariana pagou R$ 150 ao Banco")
+        Transaction(
+            type: .rentPayment,
+            amount: 350,
+            senderName: "Mariana",
+            receiverName: "Kauã",
+            title: "Aluguel",
+            subtitle: "Mariana pagou R$ 350 de aluguel para Kauã na Av. Paulista",
+            propertyName: "Av. Paulista",
+            newHousesCount: 2
+        ),
+        Transaction(
+            type: .salary,
+            amount: 2000,
+            receiverName: "Kauã",
+            title: "Salário",
+            subtitle: "Kauã recebeu R$ 2.000 de salário"
+        )
     ]
     return InlineStatementCardView(viewModel: vm, onOpenFullCharts: {})
         .padding()
