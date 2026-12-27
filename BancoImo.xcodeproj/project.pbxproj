@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		E1A000010000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5AA89337304CFF51007B93C9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5AA8933E304CFF51007B93C9;
+			remoteInfo = BancoImo;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		5AA8933F304CFF51007B93C9 /* BancoImo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BancoImo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1A000010000000000000001 /* BancoImoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BancoImoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = BancoImo;
 			sourceTree = "<group>";
 		};
+		E1A000010000000000000002 /* BancoImoTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BancoImoTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		5AA8933C304CFF51007B93C9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1A000010000000000000004 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				5AA89341304CFF51007B93C9 /* BancoImo */,
+				E1A000010000000000000002 /* BancoImoTests */,
 				5AA89340304CFF51007B93C9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				5AA8933F304CFF51007B93C9 /* BancoImo.app */,
+				E1A000010000000000000001 /* BancoImoTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +95,29 @@
 			productReference = 5AA8933F304CFF51007B93C9 /* BancoImo.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E1A000010000000000000006 /* BancoImoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1A00001000000000000000B /* Build configuration list for PBXNativeTarget "BancoImoTests" */;
+			buildPhases = (
+				E1A000010000000000000003 /* Sources */,
+				E1A000010000000000000004 /* Frameworks */,
+				E1A000010000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E1A000010000000000000008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E1A000010000000000000002 /* BancoImoTests */,
+			);
+			name = BancoImoTests;
+			packageProductDependencies = (
+			);
+			productName = BancoImoTests;
+			productReference = E1A000010000000000000001 /* BancoImoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +130,10 @@
 				TargetAttributes = {
 					5AA8933E304CFF51007B93C9 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					E1A000010000000000000006 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 5AA8933E304CFF51007B93C9;
 					};
 				};
 			};
@@ -100,12 +152,20 @@
 			projectRoot = "";
 			targets = (
 				5AA8933E304CFF51007B93C9 /* BancoImo */,
+				E1A000010000000000000006 /* BancoImoTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		5AA8933D304CFF51007B93C9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1A000010000000000000005 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E1A000010000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E1A000010000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5AA8933E304CFF51007B93C9 /* BancoImo */;
+			targetProxy = E1A000010000000000000007 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		5AA89348304CFF52007B93C9 /* Debug */ = {
@@ -322,6 +397,38 @@
 			};
 			name = Release;
 		};
+		E1A000010000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4Y2S5682AR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kauaVinicius.BancoImoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BancoImo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BancoImo";
+			};
+			name = Debug;
+		};
+		E1A00001000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4Y2S5682AR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kauaVinicius.BancoImoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BancoImo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BancoImo";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -339,6 +446,15 @@
 			buildConfigurations = (
 				5AA8934B304CFF52007B93C9 /* Debug */,
 				5AA8934C304CFF52007B93C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E1A00001000000000000000B /* Build configuration list for PBXNativeTarget "BancoImoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1A000010000000000000009 /* Debug */,
+				E1A00001000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
