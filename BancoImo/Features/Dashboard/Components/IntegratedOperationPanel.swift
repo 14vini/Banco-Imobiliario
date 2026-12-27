@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Painel de Operações / Maquininha 3D Integrada projetada para o iPad,
-/// com teclado mecânico táctil 3D, visor chanfrado LCD com reflexo de vidro, tokens de tabuleiro 3D e botões de ação com afundamento físico.
+/// com teclado tátil extrudado, visor escuro com reflexo de vidro, medallions de jogador e botões de ação 3D.
 struct IntegratedOperationPanel: View {
     @Bindable var viewModel: GameViewModel
     @Binding var selectedPlayerId: UUID?
@@ -50,6 +50,7 @@ struct IntegratedOperationPanel: View {
                 Text("Pagar a Amigo").tag(1)
             }
             .pickerStyle(.segmented)
+            .tint(PlayfulPalette.cobalt)
             .onChange(of: selectedTab) { _, _ in
                 HapticManager.selection()
                 SoundManager.play(.buttonTap)
@@ -60,29 +61,23 @@ struct IntegratedOperationPanel: View {
                 targetPlayerSelectionRow
             }
             
-            // MARK: - 4. Visor do Caixa 3D (LCD / Display Chanfrado com Reflexo)
+            // MARK: - 4. Visor do Caixa 3D
             amountDisplay3DCard
             
-            // MARK: - 5. Presets Rápidos de Tabuleiro em 3D Tátil
+            // MARK: - 5. Presets Rápidos de Tabuleiro
             boardGamePresets3DRow
             
-            // MARK: - 6. Teclado Numérico 3D Mecânico (Keypad 3D)
+            // MARK: - 6. Teclado Numérico 3D
             keypad3DGrid
             
             Spacer(minLength: 4)
             
-            // MARK: - 7. Botão(ões) de Ação Principal 3D Chunky
+            // MARK: - 7. Botões de Ação Principal 3D
             action3DButtonsSection
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 2.2)
-        )
-        .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 5)
+        .playful3DSurface(.white, cornerRadius: 26, depth: 5)
         .onAppear {
             if targetPlayerId == nil {
                 targetPlayerId = otherPlayers.first?.id
@@ -94,45 +89,32 @@ struct IntegratedOperationPanel: View {
     
     private var activeAccountHeader: some View {
         HStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(activePlayer.color.color.gradient)
-                    .frame(width: 38, height: 38)
-                    .overlay(
-                        Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-                    )
-                
-                Circle()
-                    .strokeBorder(Color.white.opacity(0.4), lineWidth: 1.5)
-                    .padding(2)
-                
-                Text(String(activePlayer.name.prefix(1)).uppercased())
-                    .font(.system(size: 15, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
-                    .shadow(color: Color.black.opacity(0.3), radius: 1, x: 0, y: 1)
-            }
+            PlayfulMedallion(
+                initial: String(activePlayer.name.prefix(1)).uppercased(),
+                color: activePlayer.color.color,
+                size: 38
+            )
             
             VStack(alignment: .leading, spacing: 1) {
                 Text(activePlayer.name)
                     .font(.headline.weight(.heavy))
-                    .foregroundStyle(AppTheme.textPrimary)
+                    .foregroundStyle(PlayfulPalette.ink)
                 
                 Text("Saldo: \(activePlayer.balance.asCurrency)")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
             }
             
             Spacer()
             
             if let feedback = operationFeedbackText {
                 Text(feedback)
-                    .font(.system(size: 11, weight: .black))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.inkDeep)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(AppTheme.actionYellow)
+                    .background(PlayfulPalette.gold)
                     .clipShape(Capsule())
-                    .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1))
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -142,13 +124,13 @@ struct IntegratedOperationPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Pagar para:")
                 .font(.caption2.weight(.black))
-                .foregroundStyle(AppTheme.textSecondary)
+                .foregroundStyle(PlayfulPalette.slateText)
                 .tracking(0.5)
             
             if otherPlayers.isEmpty {
                 Text("Nenhum outro jogador ativo na mesa.")
                     .font(.caption)
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -163,18 +145,14 @@ struct IntegratedOperationPanel: View {
                                     Circle()
                                         .fill(other.color.color)
                                         .frame(width: 12, height: 12)
-                                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                                        .overlay(Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1))
                                     Text(other.name)
                                         .font(.caption.weight(.heavy))
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(isTarget ? AppTheme.actionCoral.opacity(0.18) : Color.white)
-                                .foregroundStyle(AppTheme.strokeBlack)
-                                .clipShape(Capsule())
-                                .overlay(
-                                    Capsule().stroke(isTarget ? AppTheme.actionCoral : AppTheme.strokeBlack.opacity(0.2), lineWidth: isTarget ? 2.0 : 1.2)
-                                )
+                                .foregroundStyle(isTarget ? .white : PlayfulPalette.ink)
+                                .playful3DSurface(isTarget ? .crimson : .white, cornerRadius: 999, depth: 2)
                             }
                             .buttonStyle(.plain)
                         }
@@ -184,34 +162,29 @@ struct IntegratedOperationPanel: View {
         }
     }
     
-    // MARK: - Visor Digital 3D Chanfrado (LCD Screen com Reflexo de Vidro)
+    // MARK: - Visor Digital 3D (LCD Screen com Reflexo de Vidro)
     
     private var amountDisplay3DCard: some View {
         ZStack {
-            // Moldura Chanfrada Externa
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [
-                            Color(red: 0.08, green: 0.09, blue: 0.13),
-                            Color(red: 0.14, green: 0.16, blue: 0.22)
-                        ],
+                        colors: [PlayfulPalette.darkSurface, PlayfulPalette.inkDeep],
                         startPoint: .top,
                         endPoint: .bottom
                     )
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(AppTheme.strokeBlack, lineWidth: 2.2)
+                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1.2)
                 )
-                .shadow(color: Color.black.opacity(0.20), radius: 5, x: 0, y: 2.5)
+                .shadow(color: PlayfulPalette.inkDeep.opacity(0.22), radius: 5, x: 0, y: 2.5)
             
-            // Reflexo de Luz no Vidro
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.25),
+                            Color.white.opacity(0.22),
                             Color.clear,
                             Color.white.opacity(0.08)
                         ],
@@ -231,8 +204,8 @@ struct IntegratedOperationPanel: View {
                     
                     Text(currentAmount > 0 ? currentAmount.asCurrency : "R$ 0")
                         .font(.system(size: 28, weight: .heavy, design: .rounded))
-                        .foregroundStyle(currentAmount > 0 ? AppTheme.actionYellow : Color.white.opacity(0.35))
-                        .shadow(color: currentAmount > 0 ? AppTheme.actionYellow.opacity(0.35) : Color.clear, radius: 3, x: 0, y: 0)
+                        .foregroundStyle(currentAmount > 0 ? PlayfulPalette.yellowAccent : Color.white.opacity(0.4))
+                        .shadow(color: currentAmount > 0 ? PlayfulPalette.yellowAccent.opacity(0.35) : Color.clear, radius: 3, x: 0, y: 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
                 }
@@ -240,21 +213,17 @@ struct IntegratedOperationPanel: View {
                 Spacer()
                 
                 if currentAmount > 0 {
-                    Tactile3DButton(
-                        faceColor: AppTheme.actionCoral,
-                        depthColor: AppTheme.actionCoralDark,
-                        cornerRadius: 14,
-                        depth: 3,
-                        strokeWidth: 1.4,
-                        action: {
-                            keypadValueString = ""
-                        }
-                    ) {
+                    Button {
+                        SoundManager.play(.keypadTap)
+                        keypadValueString = ""
+                    } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 12, weight: .black))
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(.white)
                             .frame(width: 30, height: 26)
                     }
+                    .buttonStyle(Playful3DButtonStyle(kind: .crimson, cornerRadius: 12, depth: 3))
+                    .accessibilityLabel("Limpar valor")
                 }
             }
             .padding(.horizontal, 14)
@@ -263,16 +232,16 @@ struct IntegratedOperationPanel: View {
         .frame(height: 66)
     }
     
-    // MARK: - Presets de Tabuleiro 3D
+    // MARK: - Presets de Tabuleiro
     
     private var boardGamePresets3DRow: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-            Tactile3DPresetChip(label: "+2.000 Início", isAccent: true) { appendPreset(2000) }
-            Tactile3DPresetChip(label: "+1.000") { appendPreset(1000) }
-            Tactile3DPresetChip(label: "+500 Fiança") { appendPreset(500) }
-            Tactile3DPresetChip(label: "+200 Lucros") { appendPreset(200) }
-            Tactile3DPresetChip(label: "+100 Taxa") { appendPreset(100) }
-            Tactile3DPresetChip(label: "+50") { appendPreset(50) }
+            PlayfulPresetChip(label: "+2.000 Início", isAccent: true) { appendPreset(2000) }
+            PlayfulPresetChip(label: "+1.000") { appendPreset(1000) }
+            PlayfulPresetChip(label: "+500 Fiança") { appendPreset(500) }
+            PlayfulPresetChip(label: "+200 Lucros") { appendPreset(200) }
+            PlayfulPresetChip(label: "+100 Taxa") { appendPreset(100) }
+            PlayfulPresetChip(label: "+50") { appendPreset(50) }
         }
     }
     
@@ -281,29 +250,29 @@ struct IntegratedOperationPanel: View {
         keypadValueString = "\(current + amount)"
     }
     
-    // MARK: - Teclado Numérico 3D Mecânico
+    // MARK: - Teclado Numérico 3D
     
     private var keypad3DGrid: some View {
         VStack(spacing: 6) {
             HStack(spacing: 6) {
-                Tactile3DKeypadKey(label: "1") { appendChar("1") }
-                Tactile3DKeypadKey(label: "2") { appendChar("2") }
-                Tactile3DKeypadKey(label: "3") { appendChar("3") }
+                PlayfulKeypadKey(label: "1") { appendChar("1") }
+                PlayfulKeypadKey(label: "2") { appendChar("2") }
+                PlayfulKeypadKey(label: "3") { appendChar("3") }
             }
             HStack(spacing: 6) {
-                Tactile3DKeypadKey(label: "4") { appendChar("4") }
-                Tactile3DKeypadKey(label: "5") { appendChar("5") }
-                Tactile3DKeypadKey(label: "6") { appendChar("6") }
+                PlayfulKeypadKey(label: "4") { appendChar("4") }
+                PlayfulKeypadKey(label: "5") { appendChar("5") }
+                PlayfulKeypadKey(label: "6") { appendChar("6") }
             }
             HStack(spacing: 6) {
-                Tactile3DKeypadKey(label: "7") { appendChar("7") }
-                Tactile3DKeypadKey(label: "8") { appendChar("8") }
-                Tactile3DKeypadKey(label: "9") { appendChar("9") }
+                PlayfulKeypadKey(label: "7") { appendChar("7") }
+                PlayfulKeypadKey(label: "8") { appendChar("8") }
+                PlayfulKeypadKey(label: "9") { appendChar("9") }
             }
             HStack(spacing: 6) {
-                Tactile3DKeypadKey(label: "00", isSpecial: true) { appendChar("00") }
-                Tactile3DKeypadKey(label: "0") { appendChar("0") }
-                Tactile3DBackspaceKey {
+                PlayfulKeypadKey(label: "00", isSpecial: true) { appendChar("00") }
+                PlayfulKeypadKey(label: "0") { appendChar("0") }
+                PlayfulBackspaceKey {
                     if !keypadValueString.isEmpty {
                         keypadValueString.removeLast()
                     }
@@ -322,42 +291,37 @@ struct IntegratedOperationPanel: View {
         }
     }
     
-    // MARK: - Botões de Ação 3D Chunky com Afundamento Físico
+    // MARK: - Botões de Ação Principal 3D
     
     private var action3DButtonsSection: some View {
         Group {
             if selectedTab == 0 {
-                // Aba Banco (+ / -) com 2 Botões 3D Chunky
                 HStack(spacing: 10) {
-                    Tactile3DActionButton(
+                    PlayfulOperationActionButton(
                         title: "Receber",
                         icon: "plus.circle.fill",
-                        gradient: AppTheme.actionGreenGradient,
-                        depthColor: AppTheme.actionGreenDark,
+                        kind: .emerald,
                         isDisabled: currentAmount <= 0
                     ) {
                         executeBankOperation(isPositive: true)
                     }
                     
-                    Tactile3DActionButton(
+                    PlayfulOperationActionButton(
                         title: "Pagar",
                         icon: "minus.circle.fill",
-                        gradient: AppTheme.actionCoralGradient,
-                        depthColor: AppTheme.actionCoralDark,
+                        kind: .crimson,
                         isDisabled: currentAmount <= 0
                     ) {
                         executeBankOperation(isPositive: false)
                     }
                 }
             } else {
-                // Aba Transferência para Amigo em 3D Chunky
-                Tactile3DActionButton(
+                PlayfulOperationActionButton(
                     title: targetPlayer != nil
                     ? "Transferir \(currentAmount > 0 ? currentAmount.asCurrency : "") para \(targetPlayer!.name)"
                     : "Selecione o Destinatário",
                     icon: "arrow.up.right.circle.fill",
-                    gradient: AppTheme.actionCoralGradient,
-                    depthColor: AppTheme.actionCoralDark,
+                    kind: .crimson,
                     isDisabled: currentAmount <= 0 || targetPlayer == nil
                 ) {
                     executeTransferOperation()
@@ -400,6 +364,113 @@ struct IntegratedOperationPanel: View {
     }
 }
 
+// MARK: - Controles Táteis Adaptativos do Painel
+
+private struct PlayfulPresetChip: View {
+    let label: String
+    var isAccent: Bool = false
+    let action: () -> Void
+    
+    var body: some View {
+        Button {
+            SoundManager.play(.keypadTap)
+            HapticManager.selection()
+            action()
+        } label: {
+            HStack(spacing: 4) {
+                if isAccent {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.system(size: 10, weight: .black))
+                        .foregroundStyle(PlayfulPalette.yellowAccent)
+                }
+                
+                Text(label)
+                    .font(.system(size: 11.5, weight: .black, design: .rounded))
+                    .foregroundStyle(isAccent ? .white : PlayfulPalette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity)
+            .frame(height: 30)
+        }
+        .buttonStyle(Playful3DButtonStyle(kind: isAccent ? .emerald : .white, cornerRadius: 12, depth: 3.5))
+    }
+}
+
+private struct PlayfulKeypadKey: View {
+    let label: String
+    var isSpecial: Bool = false
+    let action: () -> Void
+    
+    var body: some View {
+        Button {
+            SoundManager.play(.keypadTap)
+            action()
+        } label: {
+            Text(label)
+                .font(.system(size: isSpecial ? 19 : 22, weight: .black, design: .rounded))
+                .foregroundStyle(isSpecial ? PlayfulPalette.cobaltText : PlayfulPalette.ink)
+                .frame(maxWidth: .infinity)
+                .frame(height: 42)
+        }
+        .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 14, depth: 3.5))
+        .accessibilityLabel("Tecla \(label)")
+    }
+}
+
+private struct PlayfulBackspaceKey: View {
+    let action: () -> Void
+    
+    var body: some View {
+        Button {
+            SoundManager.play(.keypadTap)
+            action()
+        } label: {
+            Image(systemName: "delete.backward.fill")
+                .font(.system(size: 18, weight: .black))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 42)
+        }
+        .buttonStyle(Playful3DButtonStyle(kind: .crimson, cornerRadius: 14, depth: 3.5))
+        .accessibilityLabel("Apagar último dígito")
+    }
+}
+
+private struct PlayfulOperationActionButton: View {
+    let title: String
+    let icon: String
+    let kind: Playful3DKind
+    var isDisabled: Bool = false
+    let action: () -> Void
+    
+    var body: some View {
+        Button {
+            guard !isDisabled else { return }
+            SoundManager.play(.moneyIn)
+            HapticManager.impact(.medium)
+            action()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .black))
+                    .foregroundStyle(isDisabled ? PlayfulPalette.slateText : PlayfulPalette.yellowAccent)
+                
+                Text(title)
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(isDisabled ? PlayfulPalette.slateText : .white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+        }
+        .buttonStyle(Playful3DButtonStyle(kind: isDisabled ? .white : kind, cornerRadius: 18, depth: isDisabled ? 2 : 4.5))
+        .disabled(isDisabled)
+    }
+}
+
 #Preview {
     let vm = GameViewModel()
     vm.players = [
@@ -408,5 +479,5 @@ struct IntegratedOperationPanel: View {
     ]
     return IntegratedOperationPanel(viewModel: vm, selectedPlayerId: .constant(vm.players[0].id))
         .padding()
-        .background(AppTheme.canvasBackground)
+        .background(PlayfulStage.utility.gradient)
 }

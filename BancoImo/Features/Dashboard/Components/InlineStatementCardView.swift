@@ -41,7 +41,7 @@ enum StatementCategoryFilter: String, CaseIterable, Identifiable {
     }
 }
 
-/// Extrato da Mesa em Tempo Real Limpo e Direto (Sem poluição ou excesso de textos).
+/// Extrato da Mesa em Tempo Real Limpo e Direto, adaptativo para claro e escuro.
 struct InlineStatementCardView: View {
     @Bindable var viewModel: GameViewModel
     var onOpenFullCharts: () -> Void
@@ -64,13 +64,9 @@ struct InlineStatementCardView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Cabeçalho Limpo
             headerSection
-            
-            // Filtros Rápidos de Categoria
             categoryFiltersBar
             
-            // Linhas do Extrato
             if filteredTransactions.isEmpty {
                 emptyStateView
             } else {
@@ -89,27 +85,7 @@ struct InlineStatementCardView: View {
             }
         }
         .padding(14)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous))
-        .overlay(
-            ZStack {
-                RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                    .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
-                RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                    .stroke(AppTheme.Elevation.specular, lineWidth: 1)
-                    .padding(1)
-            }
-        )
-        .background(
-            RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                .fill(AppTheme.Elevation.surfaceDepth)
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                        .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
-                )
-                .offset(y: AppTheme.Elevation.cardDepth)
-        )
-        .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 4)
+        .playful3DSurface(.white, cornerRadius: 22, depth: 4)
     }
     
     // MARK: - 1. Cabeçalho Limpo
@@ -118,20 +94,19 @@ struct InlineStatementCardView: View {
         HStack(spacing: 8) {
             Image(systemName: "list.bullet.rectangle.fill")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(AppTheme.actionPurple)
+                .foregroundStyle(PlayfulPalette.cobaltText)
             
             Text("Extrato da Mesa")
                 .font(.system(size: 15, weight: .black, design: .rounded))
-                .foregroundStyle(AppTheme.strokeBlack)
+                .foregroundStyle(PlayfulPalette.ink)
             
             Text("\(viewModel.transactions.count)")
                 .font(.system(size: 10, weight: .black, design: .monospaced))
-                .foregroundStyle(AppTheme.strokeBlack)
+                .foregroundStyle(PlayfulPalette.inkDeep)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(AppTheme.actionYellow)
+                .background(PlayfulPalette.gold)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1))
             
             Spacer()
             
@@ -143,17 +118,15 @@ struct InlineStatementCardView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "chart.line.uptrend.xyaxis")
                         .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(PlayfulPalette.cobaltText)
                     Text("Gráficos")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(PlayfulPalette.ink)
                 }
-                .foregroundStyle(AppTheme.strokeBlack)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4.5)
-                .background(Color.white)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 999, depth: 2))
         }
     }
     
@@ -172,17 +145,10 @@ struct InlineStatementCardView: View {
                     } label: {
                         Text(category.rawValue)
                             .font(.system(size: 11, weight: isSelected ? .black : .bold, design: .rounded))
+                            .foregroundStyle(isSelected ? PlayfulPalette.yellowAccent : PlayfulPalette.slateText)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 4.5)
-                            .background(isSelected ? AppTheme.actionYellow : Color.black.opacity(0.045))
-                            .foregroundStyle(AppTheme.strokeBlack)
-                            .clipShape(Capsule())
-                            .overlay(
-                                Capsule().stroke(
-                                    AppTheme.strokeBlack,
-                                    lineWidth: isSelected ? AppTheme.Elevation.softOutlineWidth : 0.6
-                                )
-                            )
+                            .padding(.vertical, 5)
+                            .playful3DSurface(isSelected ? .dark : .white, cornerRadius: 999, depth: 2)
                     }
                     .buttonStyle(.plain)
                 }
@@ -202,34 +168,30 @@ struct InlineStatementCardView: View {
                 HapticManager.selection()
             } label: {
                 HStack(spacing: 8) {
-                    // Ícone de tipo
                     ZStack {
                         Circle()
                             .fill(txColor(tx.type).opacity(0.18))
                             .frame(width: 26, height: 26)
-                            .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                            .overlay(Circle().strokeBorder(PlayfulPalette.slateBorder.opacity(0.6), lineWidth: 1))
                         
                         Image(systemName: tx.type.iconName)
                             .font(.system(size: 10.5, weight: .bold))
                             .foregroundStyle(txColor(tx.type))
                     }
                     
-                    // Texto Principal: Quem ➔ Quem
                     VStack(alignment: .leading, spacing: 2) {
                         flowActorsText(tx)
                         
-                        // Detalhe secundário sutil (apenas se for imóvel)
                         if let prop = tx.propertyName {
                             Text(prop + (((tx.newHousesCount ?? 0) > 0) ? " • \(tx.newHousesCount!) casas" : ""))
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundStyle(AppTheme.inkSecondary)
+                                .foregroundStyle(PlayfulPalette.slateText)
                                 .lineLimit(1)
                         }
                     }
                     
                     Spacer(minLength: 4)
                     
-                    // Valor e Horário
                     VStack(alignment: .trailing, spacing: 1) {
                         if tx.type != .bankruptcy {
                             Text(txAmountPrefix(tx.type) + tx.amount.asCurrency)
@@ -239,12 +201,12 @@ struct InlineStatementCardView: View {
                         } else {
                             Text("FALÊNCIA")
                                 .font(.system(size: 10, weight: .heavy))
-                                .foregroundStyle(AppTheme.actionCoral)
+                                .foregroundStyle(txColor(.bankruptcy))
                         }
                         
                         Text(tx.formattedTime)
                             .font(.system(size: 9, weight: .medium, design: .monospaced))
-                            .foregroundStyle(AppTheme.inkSecondary)
+                            .foregroundStyle(PlayfulPalette.slateText)
                     }
                 }
                 .padding(.horizontal, 10)
@@ -252,7 +214,6 @@ struct InlineStatementCardView: View {
             }
             .buttonStyle(.plain)
             
-            // Detalhe Expansível ao Tocar (Sem enrolação)
             if isExpanded {
                 VStack(alignment: .leading, spacing: 4) {
                     Divider()
@@ -260,7 +221,7 @@ struct InlineStatementCardView: View {
                     
                     Text(tx.subtitle)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.ink)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
                     
@@ -275,25 +236,32 @@ struct InlineStatementCardView: View {
                                 Text("Desfazer esta jogada")
                             }
                             .font(.system(size: 11, weight: .black, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.inkDeep)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
-                            .background(AppTheme.actionYellow)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppTheme.strokeBlack, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(Playful3DButtonStyle(kind: .gold, cornerRadius: 12, depth: 2.5))
                         .padding(.horizontal, 10)
                         .padding(.bottom, 6)
                     }
                 }
             }
         }
-        .background(isLatest ? AppTheme.actionYellow.opacity(0.1) : Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(
+            isLatest
+                ? PlayfulPalette.gold.opacity(0.16)
+                : PlayfulPalette.adaptive(
+                    light: Color(red: 0.97, green: 0.98, blue: 1.0),
+                    dark: Color(red: 0.16, green: 0.21, blue: 0.31)
+                )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(isLatest ? AppTheme.actionYellowDark : AppTheme.strokeBlack.opacity(0.14), lineWidth: isLatest ? 1.6 : 0.8)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(
+                    isLatest ? PlayfulPalette.gold.opacity(0.55) : PlayfulPalette.slateBorder.opacity(0.65),
+                    lineWidth: isLatest ? 1.4 : 0.8
+                )
         )
     }
     
@@ -308,7 +276,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Text(tx.receiverName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -317,7 +285,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Text("Banco")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -326,7 +294,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Text(tx.senderName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -335,7 +303,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Text(tx.receiverName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -344,20 +312,20 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Text("faliu")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(AppTheme.actionCoral)
+                    .foregroundStyle(txColor(.bankruptcy))
                 
             case .initialBalance:
                 Text("Início")
                     .font(.system(size: 11, weight: .heavy))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Text(tx.receiverName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
             }
         }
-        .foregroundStyle(AppTheme.strokeBlack)
+        .foregroundStyle(PlayfulPalette.ink)
         .lineLimit(1)
     }
     
@@ -376,12 +344,10 @@ struct InlineStatementCardView: View {
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                     .font(.system(size: 9, weight: .black))
             }
-            .foregroundStyle(AppTheme.strokeBlack)
+            .foregroundStyle(PlayfulPalette.ink)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .background(Color.black.opacity(0.03))
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppTheme.strokeBlack.opacity(0.15), lineWidth: 1))
+            .playful3DSurface(.white, cornerRadius: 12, depth: 2)
         }
         .buttonStyle(.plain)
     }
@@ -391,7 +357,7 @@ struct InlineStatementCardView: View {
     private var emptyStateView: some View {
         Text("Nenhuma movimentação registrada")
             .font(.system(size: 12, weight: .bold, design: .rounded))
-            .foregroundStyle(AppTheme.inkSecondary)
+            .foregroundStyle(PlayfulPalette.slateText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
     }
@@ -400,22 +366,27 @@ struct InlineStatementCardView: View {
     
     private func txColor(_ type: TransactionType) -> Color {
         switch type {
-        case .salary, .bankDeposit: return AppTheme.actionGreen
-        case .bankPayment, .houseBuild, .propertyUnmortgage: return AppTheme.actionCoral
-        case .propertyPurchase, .propertySale: return AppTheme.actionBlue
-        case .transfer, .rentPayment: return AppTheme.actionPurple
-        case .houseSell, .propertyMortgage, .initialBalance: return AppTheme.actionYellow
-        case .bankruptcy: return Color.red
+        case .salary, .bankDeposit:
+            return PlayfulPalette.adaptive(light: PlayfulPalette.emerald, dark: Color(red: 0.28, green: 0.86, blue: 0.62))
+        case .bankPayment, .houseBuild, .propertyUnmortgage, .bankruptcy:
+            return PlayfulPalette.adaptive(light: PlayfulPalette.crimson, dark: Color(red: 1.0, green: 0.44, blue: 0.48))
+        case .propertyPurchase, .propertySale:
+            return PlayfulPalette.cobaltText
+        case .transfer, .rentPayment:
+            return PlayfulPalette.adaptive(light: PlayfulPalette.cobalt, dark: Color(red: 0.55, green: 0.74, blue: 1.0))
+        case .houseSell, .propertyMortgage, .initialBalance:
+            return PlayfulPalette.adaptive(light: PlayfulPalette.goldDeep, dark: PlayfulPalette.gold)
         }
     }
     
     private func txAmountColor(_ type: TransactionType) -> Color {
         switch type {
-        case .salary, .bankDeposit: return AppTheme.actionGreen
-        case .bankPayment, .houseBuild, .propertyPurchase, .propertyUnmortgage: return AppTheme.actionCoral
-        case .transfer, .rentPayment, .propertySale: return AppTheme.strokeBlack
-        case .initialBalance, .houseSell, .propertyMortgage: return AppTheme.inkSecondary
-        case .bankruptcy: return Color.gray
+        case .salary, .bankDeposit, .bankPayment, .houseBuild, .propertyPurchase, .propertyUnmortgage:
+            return txColor(type)
+        case .transfer, .rentPayment, .propertySale:
+            return PlayfulPalette.ink
+        case .initialBalance, .houseSell, .propertyMortgage, .bankruptcy:
+            return PlayfulPalette.slateText
         }
     }
     
@@ -455,5 +426,5 @@ struct InlineStatementCardView: View {
     ]
     return InlineStatementCardView(viewModel: vm, onOpenFullCharts: {})
         .padding()
-        .background(AppTheme.canvasBackground)
+        .background(PlayfulStage.transactions.gradient)
 }

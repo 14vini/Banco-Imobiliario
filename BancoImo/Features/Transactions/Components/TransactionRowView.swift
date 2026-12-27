@@ -7,39 +7,38 @@
 
 import SwiftUI
 
-/// Linha de exibição de uma transação no extrato no padrão Neo-Fintech com suporte total a Dark Mode.
+/// Linha de extrato do redesign Stitch: medalhão 3D com ícone semântico e superfície extrudada adaptativa.
 struct TransactionRowView: View {
     let transaction: Transaction
     
     var body: some View {
-        HStack(spacing: 14) {
-            // Ícone estilo Neo-Fintech (círculo escuro com ícone vibrante)
+        HStack(spacing: 12) {
+            // Medalhão 3D com ícone semântico
             ZStack {
                 Circle()
-                    .fill(AppTheme.darkCard)
-                    .frame(width: 42, height: 42)
-                    .overlay(
-                        Circle().stroke(Color.white.opacity(0.08), lineWidth: 1)
-                    )
-                
+                    .fill(PlayfulPalette.darkSurface)
                 Image(systemName: transaction.type.iconName)
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(iconColor)
             }
+            .frame(width: 40, height: 40)
+            .overlay(Circle().stroke(Color.white, lineWidth: 2.5))
+            .playful3DSurface(.white, cornerRadius: 20, depth: 3)
             
             // Descrição da Transação
             VStack(alignment: .leading, spacing: 3) {
                 Text(transaction.title)
                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundStyle(AppTheme.textPrimary)
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .lineLimit(2)
                 
                 Text(transaction.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .lineLimit(2)
             }
             
-            Spacer()
+            Spacer(minLength: 4)
             
             // Valor e Hora
             VStack(alignment: .trailing, spacing: 3) {
@@ -47,22 +46,19 @@ struct TransactionRowView: View {
                     Text(amountPrefix + transaction.amount.asCurrency)
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
                         .foregroundStyle(amountColor)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
                 
                 Text(transaction.formattedTime)
-                    .font(.caption2)
-                    .foregroundStyle(AppTheme.textSecondary.opacity(0.8))
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText.opacity(0.85))
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(AppTheme.borderSubtle, lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.02), radius: 4, x: 0, y: 2)
+        .playful3DSurface(.white, cornerRadius: 20, depth: 3.5)
     }
     
     // MARK: - Helpers Visuais
@@ -70,32 +66,36 @@ struct TransactionRowView: View {
     private var iconColor: Color {
         switch transaction.type {
         case .salary, .bankDeposit, .propertyMortgage, .houseSell:
-            return AppTheme.limeAccent
+            return PlayfulPalette.limeAccent
         case .bankPayment, .houseBuild, .propertyUnmortgage:
-            return .red
+            return PlayfulPalette.adaptive(light: PlayfulPalette.crimson,
+                                           dark: Color(red: 1.0, green: 0.46, blue: 0.50))
         case .propertyPurchase, .propertySale:
-            return .blue
+            return PlayfulPalette.gold
         case .transfer, .rentPayment:
-            return .purple
+            return PlayfulPalette.adaptive(light: Color(red: 0.45, green: 0.72, blue: 1.0),
+                                           dark: PlayfulPalette.cobaltText)
         case .initialBalance:
-            return .yellow
+            return PlayfulPalette.yellowAccent
         case .bankruptcy:
-            return .orange
+            return PlayfulPalette.amberAccent
         }
     }
     
     private var amountColor: Color {
         switch transaction.type {
         case .salary, .bankDeposit, .propertyMortgage, .houseSell:
-            return Color.green
+            return PlayfulPalette.adaptive(light: PlayfulPalette.emerald,
+                                           dark: PlayfulPalette.limeAccent)
         case .bankPayment, .houseBuild, .propertyUnmortgage, .propertyPurchase:
-            return Color.red.opacity(0.85)
+            return PlayfulPalette.adaptive(light: PlayfulPalette.crimson,
+                                           dark: Color(red: 1.0, green: 0.46, blue: 0.50))
         case .transfer, .propertySale, .rentPayment:
-            return AppTheme.textPrimary
+            return PlayfulPalette.ink
         case .initialBalance:
-            return AppTheme.textSecondary
+            return PlayfulPalette.slateText
         case .bankruptcy:
-            return Color.secondary
+            return PlayfulPalette.slateText
         }
     }
     
@@ -112,27 +112,29 @@ struct TransactionRowView: View {
 }
 
 #Preview {
-    VStack(spacing: 10) {
-        TransactionRowView(
-            transaction: Transaction(
-                type: .salary,
-                amount: 200,
-                receiverName: "Kauã",
-                title: "Passou pelo Início (+200)",
-                subtitle: "Kauã recebeu o salário da rodada do Banco"
+    ZStack {
+        PlayfulStage.transactions.gradient.ignoresSafeArea()
+        VStack(spacing: 10) {
+            TransactionRowView(
+                transaction: Transaction(
+                    type: .salary,
+                    amount: 200,
+                    receiverName: "Kauã",
+                    title: "Passou pelo Início (+200)",
+                    subtitle: "Kauã recebeu o salário da rodada do Banco"
+                )
             )
-        )
-        TransactionRowView(
-            transaction: Transaction(
-                type: .transfer,
-                amount: 150,
-                senderName: "Mariana",
-                receiverName: "Kauã",
-                title: "Aluguel / Pagamento",
-                subtitle: "Mariana pagou R$ 150 para Kauã"
+            TransactionRowView(
+                transaction: Transaction(
+                    type: .transfer,
+                    amount: 150,
+                    senderName: "Mariana",
+                    receiverName: "Kauã",
+                    title: "Aluguel / Pagamento",
+                    subtitle: "Mariana pagou R$ 150 para Kauã"
+                )
             )
-        )
+        }
+        .padding()
     }
-    .padding()
-    .background(AppTheme.canvasBackground)
 }

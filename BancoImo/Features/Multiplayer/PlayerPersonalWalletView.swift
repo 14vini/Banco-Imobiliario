@@ -61,7 +61,7 @@ struct PlayerPersonalWalletView: View {
     
     var body: some View {
         ZStack {
-            AppTheme.canvasBackground
+            PlayfulStage.social.gradient
                 .ignoresSafeArea()
             
             if let packet = packet {
@@ -107,21 +107,19 @@ struct PlayerPersonalWalletView: View {
                     if packet.isGameSetupPhase {
                         HStack(spacing: 10) {
                             ProgressView()
-                                .tint(AppTheme.strokeBlack)
+                                .tint(PlayfulPalette.inkDeep)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("SALA DE ESPERA")
                                     .font(.system(size: 10.5, weight: .black, design: .rounded))
-                                    .foregroundStyle(AppTheme.strokeBlack)
+                                    .foregroundStyle(PlayfulPalette.inkDeep)
                                 Text("Aguardando o anfitrião iniciar a partida na Mesa...")
                                     .font(.system(size: 11.5, weight: .bold))
-                                    .foregroundStyle(AppTheme.strokeBlack.opacity(0.8))
+                                    .foregroundStyle(PlayfulPalette.inkDeep.opacity(0.75))
                             }
                             Spacer()
                         }
                         .padding(12)
-                        .background(AppTheme.actionYellow.opacity(0.9))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                        .playful3DSurface(.gold, cornerRadius: 18, depth: 3)
                     }
                     
                     // Card 3D do Jogador com Saldo e Patrimônio
@@ -134,44 +132,34 @@ struct PlayerPersonalWalletView: View {
                         HStack(spacing: 10) {
                             ZStack {
                                 Circle()
-                                    .fill(AppTheme.actionYellow)
-                                    .frame(width: 32, height: 32)
-                                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                                    .fill(PlayfulPalette.gold)
                                 Image(systemName: "die.face.5.fill")
                                     .font(.system(size: 16, weight: .black))
-                                    .foregroundStyle(AppTheme.strokeBlack)
+                                    .foregroundStyle(PlayfulPalette.inkDeep)
                             }
+                            .frame(width: 32, height: 32)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
                             
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
                                     Text("DADOS NA MESA:")
                                         .font(.system(size: 9.5, weight: .black, design: .rounded))
-                                        .foregroundStyle(AppTheme.strokeBlack.opacity(0.7))
+                                        .foregroundStyle(PlayfulPalette.slateText)
                                     Text("\(packet.dice1) + \(packet.dice2) = \(packet.dice1 + packet.dice2)")
                                         .font(.system(size: 11, weight: .black, design: .rounded))
-                                        .foregroundStyle(AppTheme.strokeBlack)
+                                        .foregroundStyle(PlayfulPalette.ink)
                                 }
                                 
                                 Text(bannerMsg)
                                     .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(AppTheme.strokeBlack)
+                                    .foregroundStyle(PlayfulPalette.ink)
                                     .lineLimit(1)
                             }
                             
                             Spacer()
                         }
                         .padding(10)
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-                        )
-                        .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(AppTheme.strokeBlack)
-                                .offset(x: 2, y: 3)
-                        )
+                        .playful3DSurface(.white, cornerRadius: 18, depth: 3.5)
                     }
                     
                     // Moedas 3D de Ações Rápidas
@@ -205,26 +193,24 @@ struct PlayerPersonalWalletView: View {
             // Status de Conexão com a Mesa Central
             HStack(spacing: 6) {
                 Circle()
-                    .fill(AppTheme.actionGreen)
+                    .fill(PlayfulPalette.emerald)
                     .frame(width: 8, height: 8)
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                 
                 VStack(alignment: .leading, spacing: 0) {
                     Text("MESA CENTRAL")
                         .font(.system(size: 8.5, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack.opacity(0.6))
+                        .foregroundStyle(PlayfulPalette.slateText)
                         .tracking(0.6)
                     Text(packet.hostDeviceName)
                         .font(.system(size: 11.5, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.ink)
                         .lineLimit(1)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color.white)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6)
+            .playful3DSurface(.white, cornerRadius: 999, depth: 3)
             
             Spacer()
             
@@ -242,13 +228,12 @@ struct PlayerPersonalWalletView: View {
                     Text("Peão")
                         .font(.system(size: 11, weight: .heavy, design: .rounded))
                 }
-                .foregroundStyle(AppTheme.strokeBlack)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .background(AppTheme.actionYellow)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                .foregroundStyle(PlayfulPalette.inkDeep)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 7)
             }
+            .buttonStyle(Playful3DButtonStyle(kind: .gold, cornerRadius: 999, depth: 3))
+            .accessibilityLabel("Trocar peão")
             
             // Botão Sair / Desconectar
             Button {
@@ -258,13 +243,12 @@ struct PlayerPersonalWalletView: View {
                 onDisconnect()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .black))
-                    .foregroundStyle(AppTheme.strokeBlack)
-                    .frame(width: 28, height: 28)
-                    .background(Color.white)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                    .font(.system(size: 12, weight: .black))
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .frame(width: 30, height: 30)
             }
+            .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 15, depth: 3))
+            .accessibilityLabel("Sair da mesa")
         }
     }
     
@@ -272,17 +256,14 @@ struct PlayerPersonalWalletView: View {
     
     private func playerHeroCard(player: Player) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center) {
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(player.color.color)
-                        .frame(width: 20, height: 20)
-                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.8))
-                    
-                    Text(player.name)
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
-                }
+            HStack(alignment: .center, spacing: 10) {
+                PlayfulMedallion(
+                    initial: String(player.name.prefix(1)).uppercased(),
+                    color: player.color.color,
+                    size: 44
+                )
+                
+                PlayfulPosterTitle(text: player.name, size: 22, ink: PlayfulPalette.ink)
                 
                 Spacer()
                 
@@ -290,12 +271,10 @@ struct PlayerPersonalWalletView: View {
                 if player.isBankrupt {
                     Text("FALIDO")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(AppTheme.gameCoral)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .playful3DSurface(.crimson, cornerRadius: 999, depth: 2.5)
                 } else {
                     HStack(spacing: 4) {
                         Image(systemName: "building.2.fill")
@@ -303,12 +282,10 @@ struct PlayerPersonalWalletView: View {
                         Text("\(myProperties.count) imóveis")
                             .font(.system(size: 11, weight: .black, design: .rounded))
                     }
-                    .foregroundStyle(AppTheme.strokeBlack)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.white)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
+                    .foregroundStyle(PlayfulPalette.inkDeep)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .playful3DSurface(.gold, cornerRadius: 999, depth: 2.5)
                 }
             }
             
@@ -316,28 +293,30 @@ struct PlayerPersonalWalletView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("SALDO EM CONTA")
                     .font(.system(size: 10, weight: .black, design: .rounded))
-                    .foregroundStyle(AppTheme.strokeBlack.opacity(0.65))
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .tracking(0.8)
                 
                 Text(player.balance.asCurrency)
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             
             Divider()
-                .overlay(AppTheme.strokeBlack.opacity(0.2))
+                .overlay(PlayfulPalette.slateBorder)
             
             // Patrimônio Líquido Total
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Patrimônio Total (Dinheiro + Imóveis)")
                         .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack.opacity(0.7))
+                        .foregroundStyle(PlayfulPalette.slateText)
                     Text(myNetWorth.asCurrency)
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.cobaltText)
+                        .monospacedDigit()
                 }
                 Spacer()
             }
@@ -345,21 +324,12 @@ struct PlayerPersonalWalletView: View {
         .padding(18)
         .background(
             LinearGradient(
-                colors: [player.color.color.opacity(0.35), Color.white],
+                colors: [player.color.color.opacity(0.24), Color.clear],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
         )
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 2.5)
-        )
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(AppTheme.strokeBlack)
-                .offset(x: 3.5, y: 5)
-        )
+        .playful3DSurface(.white, cornerRadius: 24, depth: 4.5)
     }
     
     // MARK: - Moedas 3D de Ação Rápida
@@ -367,30 +337,24 @@ struct PlayerPersonalWalletView: View {
     private var quickActionCoinsRow: some View {
         VStack(spacing: 10) {
             // Linha 1: Salário Gigante (+2.000)
-            Tactile3DButton(
-                faceGradient: AppTheme.actionGreenGradient,
-                depthColor: AppTheme.actionGreenDark,
-                cornerRadius: 16,
-                depth: 4.5,
-                strokeWidth: 2,
-                highlightColor: Color.white.opacity(0.4),
-                action: {
-                    guard let pId = multipeerService.myClaimedPlayerId else { return }
-                    SoundManager.play(.salary)
-                    HapticManager.impact(.heavy)
-                    multipeerService.sendAction(.receiveSalary(playerId: pId, amount: 2000))
-                }
-            ) {
+            Button {
+                guard let pId = multipeerService.myClaimedPlayerId else { return }
+                SoundManager.play(.salary)
+                HapticManager.impact(.heavy)
+                multipeerService.sendAction(.receiveSalary(playerId: pId, amount: 2000))
+            } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.counterclockwise.circle.fill")
                         .font(.system(size: 18, weight: .black))
                     Text("Passou pelo Início (+R$ 2.000)")
                         .font(.system(size: 14, weight: .heavy, design: .rounded))
                 }
-                .foregroundStyle(Color.white)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
             }
+            .buttonStyle(Playful3DButtonStyle(kind: .emerald, cornerRadius: 18, depth: 4))
+            .accessibilityLabel("Passou pelo Início: receber R$ 2.000")
             
             // Linha 2: 4 Ações Principais (Pagar Banco, Receber Banco, Transferir Amigo, Rolar Dados)
             HStack(spacing: 8) {
@@ -398,7 +362,8 @@ struct PlayerPersonalWalletView: View {
                 quickCoinButton(
                     title: "Pagar\nBanco",
                     icon: "creditcard.fill",
-                    color: AppTheme.gameCoral,
+                    kind: .crimson,
+                    foreground: .white,
                     action: { showPayBankSheet = true }
                 )
                 
@@ -406,7 +371,8 @@ struct PlayerPersonalWalletView: View {
                 quickCoinButton(
                     title: "Receber\nBanco",
                     icon: "banknote.fill",
-                    color: AppTheme.actionGreen,
+                    kind: .emerald,
+                    foreground: .white,
                     action: { showReceiveBankSheet = true }
                 )
                 
@@ -414,7 +380,8 @@ struct PlayerPersonalWalletView: View {
                 quickCoinButton(
                     title: "Pagar\nAmigo",
                     icon: "paperplane.fill",
-                    color: AppTheme.actionBlue,
+                    kind: .cobalt,
+                    foreground: .white,
                     action: { showTransferPlayerSheet = true }
                 )
                 
@@ -422,7 +389,8 @@ struct PlayerPersonalWalletView: View {
                 quickCoinButton(
                     title: "Rolar\nDados",
                     icon: "die.face.5.fill",
-                    color: AppTheme.actionYellow,
+                    kind: .yellow,
+                    foreground: PlayfulPalette.inkDeep,
                     action: {
                         guard let pId = multipeerService.myClaimedPlayerId else { return }
                         SoundManager.play(.diceRoll)
@@ -437,7 +405,8 @@ struct PlayerPersonalWalletView: View {
     private func quickCoinButton(
         title: String,
         icon: String,
-        color: Color,
+        kind: Playful3DKind,
+        foreground: Color,
         action: @escaping () -> Void
     ) -> some View {
         Button {
@@ -448,28 +417,18 @@ struct PlayerPersonalWalletView: View {
             VStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.system(size: 16, weight: .heavy))
-                    .foregroundStyle(AppTheme.strokeBlack)
                 
                 Text(title)
                     .font(.system(size: 10, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.strokeBlack)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }
+            .foregroundStyle(foreground)
             .frame(maxWidth: .infinity)
             .frame(height: 60)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(AppTheme.strokeBlack)
-                    .offset(x: 2, y: 3)
-            )
         }
+        .buttonStyle(Playful3DButtonStyle(kind: kind, cornerRadius: 16, depth: 3.5))
+        .accessibilityLabel(title.replacingOccurrences(of: "\n", with: " "))
     }
     
     // MARK: - Seletor de Abas
@@ -487,22 +446,22 @@ struct PlayerPersonalWalletView: View {
                 } label: {
                     Text(tab.rawValue)
                         .font(.system(size: 11.5, weight: .black, design: .rounded))
-                        .foregroundStyle(isSelected ? AppTheme.strokeBlack : Color.white.opacity(0.85))
-                        .padding(.horizontal, 10)
+                        .foregroundStyle(isSelected ? Color.white : PlayfulPalette.slateText)
+                        .padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity)
-                        .background(isSelected ? AppTheme.actionYellow : Color.white.opacity(0.15))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(isSelected ? AppTheme.strokeBlack : Color.clear, lineWidth: 1.5)
-                        )
+                        .minimumScaleFactor(0.8)
                 }
+                .buttonStyle(Playful3DButtonStyle(
+                    kind: isSelected ? .dark : .white,
+                    cornerRadius: 14,
+                    depth: isSelected ? 3 : 2
+                ))
+                .accessibilityLabel(tab.rawValue)
             }
         }
-        .padding(4)
-        .background(AppTheme.strokeBlack.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(5)
+        .playful3DSurface(.white, cornerRadius: 19, depth: 3)
     }
     
     // MARK: - Aba 1: Minhas Propriedades
@@ -513,29 +472,25 @@ struct PlayerPersonalWalletView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "building.2.slash")
                         .font(.system(size: 32))
-                        .foregroundStyle(AppTheme.textSecondary.opacity(0.7))
+                        .foregroundStyle(PlayfulPalette.slateText)
                     Text("Você ainda não possui nenhum imóvel.")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(AppTheme.textSecondary)
+                        .foregroundStyle(PlayfulPalette.slateText)
                     
                     Button {
                         withAnimation { activeTab = .bankProperties }
                     } label: {
                         Text("Ver Imóveis à Venda")
                             .font(.system(size: 12, weight: .heavy, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.inkDeep)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(AppTheme.actionYellow)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
                     }
+                    .buttonStyle(Playful3DButtonStyle(kind: .gold, cornerRadius: 999, depth: 3))
                 }
                 .padding(.vertical, 32)
                 .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.7))
-                .clipShape(RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppTheme.strokeBlack.opacity(0.2), lineWidth: 1))
+                .playful3DSurface(.white, cornerRadius: 20, depth: 3)
             } else {
                 ForEach(myProperties) { prop in
                     propertyPortfolioRow(prop)
@@ -554,42 +509,42 @@ struct PlayerPersonalWalletView: View {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(prop.group.headerColor)
                     .frame(width: 14, height: 48)
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(AppTheme.strokeBlack, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.7), lineWidth: 1.5))
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(prop.name)
                         .font(.system(size: 14, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.ink)
                     
                     HStack(spacing: 6) {
                         if prop.isMortgaged {
                             Text("HIPOTECADO")
                                 .font(.system(size: 9.5, weight: .black))
-                                .foregroundStyle(Color.white)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(AppTheme.gameCoral)
+                                .background(PlayfulPalette.crimson)
                                 .clipShape(Capsule())
                         } else if prop.isHotel {
                             Text("HOTEL 🏨")
                                 .font(.system(size: 9.5, weight: .black))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.inkDeep)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(AppTheme.gameCoral.opacity(0.2))
+                                .background(PlayfulPalette.gold)
                                 .clipShape(Capsule())
                         } else if prop.housesCount > 0 {
                             Text("\(prop.housesCount)x Casas 🏠")
                                 .font(.system(size: 9.5, weight: .black))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(AppTheme.actionGreen.opacity(0.2))
+                                .background(PlayfulPalette.emerald)
                                 .clipShape(Capsule())
                         } else {
                             Text("Sem construções")
                                 .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(AppTheme.textSecondary)
+                                .foregroundStyle(PlayfulPalette.slateText)
                         }
                     }
                 }
@@ -599,25 +554,16 @@ struct PlayerPersonalWalletView: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Gerenciar")
                         .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.cobaltText)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.cobaltText)
                 }
             }
             .padding(12)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(AppTheme.strokeBlack)
-                    .offset(x: 2, y: 3)
-            )
+            .playful3DSurface(.white, cornerRadius: 18, depth: 3.5)
         }
+        .accessibilityLabel("Gerenciar \(prop.name)")
     }
     
     // MARK: - Aba 2: Comprar Imóveis do Banco
@@ -629,15 +575,15 @@ struct PlayerPersonalWalletView: View {
                     RoundedRectangle(cornerRadius: 6)
                         .fill(prop.group.headerColor)
                         .frame(width: 14, height: 44)
-                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(AppTheme.strokeBlack, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.7), lineWidth: 1.5))
                     
                     VStack(alignment: .leading, spacing: 2) {
                         Text(prop.name)
                             .font(.system(size: 13, weight: .heavy, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.ink)
                         Text(prop.group.displayName)
                             .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .foregroundStyle(PlayfulPalette.slateText)
                     }
                     
                     Spacer()
@@ -654,18 +600,15 @@ struct PlayerPersonalWalletView: View {
                             Text(prop.price.asCurrency)
                                 .font(.system(size: 10.5, weight: .heavy, design: .rounded))
                         }
-                        .foregroundStyle(AppTheme.strokeBlack)
-                        .padding(.horizontal, 10)
+                        .foregroundStyle(PlayfulPalette.inkDeep)
+                        .padding(.horizontal, 11)
                         .padding(.vertical, 7)
-                        .background(AppTheme.actionYellow)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
                     }
+                    .buttonStyle(Playful3DButtonStyle(kind: .gold, cornerRadius: 999, depth: 3))
+                    .accessibilityLabel("Comprar \(prop.name) por \(prop.price.asCurrency)")
                 }
                 .padding(10)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                .playful3DSurface(.white, cornerRadius: 16, depth: 3)
             }
         }
     }
@@ -677,28 +620,28 @@ struct PlayerPersonalWalletView: View {
             if transactions.isEmpty {
                 Text("Nenhuma transação registrada ainda.")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .padding(.vertical, 24)
             } else {
                 ForEach(transactions.prefix(15)) { tx in
                     HStack(spacing: 10) {
                         ZStack {
                             Circle()
-                                .fill(AppTheme.actionYellow.opacity(0.3))
-                                .frame(width: 32, height: 32)
-                                .overlay(Circle().stroke(AppTheme.strokeBlack.opacity(0.2), lineWidth: 1))
+                                .fill(PlayfulPalette.gold)
                             Image(systemName: tx.type.iconName)
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.inkDeep)
                         }
+                        .frame(width: 32, height: 32)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
                         
                         VStack(alignment: .leading, spacing: 1) {
                             Text(tx.title)
                                 .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.ink)
                             Text(tx.subtitle)
                                 .font(.system(size: 10.5, weight: .medium))
-                                .foregroundStyle(AppTheme.textSecondary)
+                                .foregroundStyle(PlayfulPalette.slateText)
                                 .lineLimit(1)
                         }
                         
@@ -707,13 +650,12 @@ struct PlayerPersonalWalletView: View {
                         if tx.amount > 0 {
                             Text(tx.amount.asCurrency)
                                 .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.cobaltText)
+                                .monospacedDigit()
                         }
                     }
                     .padding(10)
-                    .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack.opacity(0.15), lineWidth: 1))
+                    .playful3DSurface(.white, cornerRadius: 15, depth: 2.5)
                 }
             }
         }
@@ -728,17 +670,16 @@ struct PlayerPersonalWalletView: View {
                 // Status da Mesa
                 HStack(spacing: 6) {
                     Circle()
-                        .fill(AppTheme.actionGreen)
+                        .fill(PlayfulPalette.emerald)
                         .frame(width: 8, height: 8)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                     Text("MESA: \(packet.hostDeviceName)")
                         .font(.system(size: 11, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.ink)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Color.white)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .playful3DSurface(.white, cornerRadius: 999, depth: 3)
                 
                 Spacer()
                 
@@ -748,27 +689,24 @@ struct PlayerPersonalWalletView: View {
                     onDisconnect()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .black))
-                        .foregroundStyle(AppTheme.strokeBlack)
-                        .frame(width: 28, height: 28)
-                        .background(Color.white)
-                        .clipShape(Circle())
-                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                        .font(.system(size: 12, weight: .black))
+                        .foregroundStyle(PlayfulPalette.ink)
+                        .frame(width: 30, height: 30)
                 }
+                .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 15, depth: 3))
+                .accessibilityLabel("Sair da mesa")
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
             
             VStack(spacing: 6) {
-                Text("Quem é você no jogo?")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                PlayfulPosterTitle(text: "QUEM É VOCÊ?", size: 28, ink: PlayfulPalette.ink)
                 
                 Text(packet.isGameSetupPhase
                      ? "Mesa em configuração! Escolha seu peão para entrar no lobby."
                      : "Toque no seu nome para assumir sua carteira pessoal")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
             }
@@ -776,15 +714,14 @@ struct PlayerPersonalWalletView: View {
             if packet.players.isEmpty {
                 VStack(spacing: 12) {
                     ProgressView()
-                        .tint(AppTheme.strokeBlack)
+                        .tint(PlayfulPalette.cobalt)
                     Text("O anfitrião está cadastrando os jogadores na Mesa...")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(AppTheme.textSecondary)
+                        .foregroundStyle(PlayfulPalette.slateText)
                 }
                 .padding(.vertical, 40)
                 .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.8))
-                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .playful3DSurface(.white, cornerRadius: 20, depth: 3)
                 .padding(.horizontal, 20)
             } else {
                 ScrollView {
@@ -816,27 +753,22 @@ struct PlayerPersonalWalletView: View {
         } label: {
             HStack(spacing: 14) {
                 // Avatar Token com Relevo
-                ZStack {
-                    Circle()
-                        .fill(isClaimedByOther ? Color.gray.opacity(0.6) : player.color.color)
-                        .frame(width: 36, height: 36)
-                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 2))
-                    
-                    Text(String(player.name.prefix(1)).uppercased())
-                        .font(.system(size: 15, weight: .black, design: .rounded))
-                        .foregroundStyle(Color.white)
-                }
+                PlayfulMedallion(
+                    initial: String(player.name.prefix(1)).uppercased(),
+                    color: isClaimedByOther ? Color.gray : player.color.color,
+                    size: 42
+                )
                 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(player.name)
                             .font(.system(size: 16, weight: .heavy, design: .rounded))
-                            .foregroundStyle(isClaimedByOther ? AppTheme.strokeBlack.opacity(0.6) : AppTheme.strokeBlack)
+                            .foregroundStyle(isClaimedByOther ? PlayfulPalette.slateText : PlayfulPalette.ink)
                         
                         Circle()
                             .fill(player.color.color)
                             .frame(width: 8, height: 8)
-                            .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                            .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                     }
                     
                     if isHost && !isClaimedByMe {
@@ -846,21 +778,21 @@ struct PlayerPersonalWalletView: View {
                             Text("Anfitrião (Mesa Central)")
                                 .font(.system(size: 11, weight: .heavy, design: .rounded))
                         }
-                        .foregroundStyle(AppTheme.actionYellowDark)
+                        .foregroundStyle(PlayfulPalette.cobaltText)
                     } else if let device = claimedDevice {
                         if isClaimedByMe {
                             Text("📱 Seu peão atual")
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundStyle(AppTheme.actionGreenDark)
+                                .foregroundStyle(PlayfulPalette.cobaltText)
                         } else {
                             Text("🔒 Ocupado por \(device)")
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundStyle(AppTheme.gameCoral)
+                                .foregroundStyle(PlayfulPalette.crimson)
                         }
                     } else {
                         Text("✨ Livre • Saldo: \(player.balance.asCurrency)")
                             .font(.system(size: 11.5, weight: .bold, design: .rounded))
-                            .foregroundStyle(AppTheme.actionGreenDark)
+                            .foregroundStyle(PlayfulPalette.cobaltText)
                     }
                 }
                 
@@ -884,36 +816,24 @@ struct PlayerPersonalWalletView: View {
                             .font(.system(size: 10, weight: .black))
                     }
                 }
-                .foregroundStyle(isClaimedByOther ? Color.gray : AppTheme.strokeBlack)
+                .foregroundStyle(
+                    isClaimedByOther ? PlayfulPalette.slateText
+                    : (isClaimedByMe ? Color.white : PlayfulPalette.inkDeep)
+                )
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(
-                    isClaimedByOther
-                    ? Color(white: 0.92)
-                    : (isClaimedByMe ? AppTheme.actionGreen : AppTheme.actionYellow)
-                )
-                .clipShape(Capsule())
-                .overlay(
-                    Capsule().stroke(
-                        isClaimedByOther ? Color.gray.opacity(0.5) : AppTheme.strokeBlack,
-                        lineWidth: isClaimedByOther ? 1 : 1.5
-                    )
+                .playful3DSurface(
+                    isClaimedByOther ? .white : (isClaimedByMe ? .emerald : .gold),
+                    cornerRadius: 999,
+                    depth: isClaimedByOther ? 2 : 3
                 )
             }
             .padding(14)
-            .background(isClaimedByOther ? Color(white: 0.96) : Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(isClaimedByOther ? Color.black.opacity(0.12) : AppTheme.strokeBlack, lineWidth: isClaimedByOther ? 1.2 : 2)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(isClaimedByOther ? Color.clear : AppTheme.strokeBlack)
-                    .offset(x: isClaimedByOther ? 0 : 2.5, y: isClaimedByOther ? 0 : 3.5)
-            )
+            .opacity(isClaimedByOther ? 0.72 : 1)
+            .playful3DSurface(.white, cornerRadius: 20, depth: isClaimedByOther ? 2 : 3.5)
         }
         .disabled(isClaimedByOther)
+        .accessibilityLabel("\(player.name), \(isClaimedByOther ? "ocupado" : "escolher peão")")
     }
     
     // MARK: - 3. Aguardando Sincronização
@@ -921,26 +841,32 @@ struct PlayerPersonalWalletView: View {
     private var waitingForSyncView: some View {
         VStack(spacing: 16) {
             ProgressView()
-                .tint(AppTheme.strokeBlack)
+                .tint(PlayfulPalette.cobalt)
                 .scaleEffect(1.3)
             
-            Text("Conectando à Mesa Central...")
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundStyle(AppTheme.strokeBlack)
+            PlayfulPosterTitle(text: "Conectando à Mesa Central...", size: 20, ink: PlayfulPalette.ink)
             
             Text("Sincronizando dados em tempo real via P2P")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(AppTheme.textSecondary)
+                .foregroundStyle(PlayfulPalette.slateText)
+                .multilineTextAlignment(.center)
             
-            Button("Cancelar") {
+            Button {
                 multipeerService.stopAllServices()
                 onDisconnect()
+            } label: {
+                Text("Cancelar")
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 10)
             }
-            .font(.system(size: 13, weight: .bold))
-            .foregroundStyle(AppTheme.gameCoral)
-            .padding(.top, 12)
+            .buttonStyle(Playful3DButtonStyle(kind: .crimson, cornerRadius: 999, depth: 3))
+            .padding(.top, 4)
         }
         .padding(32)
+        .frame(maxWidth: 340)
+        .playful3DSurface(.white, cornerRadius: 26, depth: 4)
     }
     
     // MARK: - Modal de Ações no Imóvel (Construir, Vender Casa, Hipoteca, Cobrar Aluguel)
@@ -948,124 +874,126 @@ struct PlayerPersonalWalletView: View {
     private func propertyDetailActionSheet(_ prop: Property) -> some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground.ignoresSafeArea()
+                PlayfulStage.utility.gradient.ignoresSafeArea()
                 
-                VStack(spacing: 16) {
-                    // Cabeçalho da Escritura
-                    VStack(spacing: 6) {
-                        Text(prop.name)
-                            .font(.system(size: 20, weight: .heavy, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
-                        
-                        Text(prop.group.displayName)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(prop.group.headerColor)
-                    }
-                    .padding(.top, 10)
-                    
-                    VStack(spacing: 10) {
-                        // Construir Casa
-                        if prop.canBuildHouse {
-                            actionSheetButton(
-                                title: prop.housesCount == 4 ? "Construir Hotel 🏨" : "Construir Casa 🏠",
-                                subtitle: "Custo: \(prop.houseCost.asCurrency)",
-                                icon: "hammer.fill",
-                                color: AppTheme.actionGreen
-                            ) {
-                                guard let pId = multipeerService.myClaimedPlayerId else { return }
-                                SoundManager.play(.buttonTap)
-                                multipeerService.sendAction(.buildHouse(propertyId: prop.id, playerId: pId))
-                                selectedPropertyForAction = nil
-                            }
-                        }
-                        
-                        // Vender Casa
-                        if prop.canSellHouse {
-                            actionSheetButton(
-                                title: "Vender Casa (-1🏠)",
-                                subtitle: "Reembolso: \(prop.houseSellRefund.asCurrency)",
-                                icon: "arrow.down.square.fill",
-                                color: AppTheme.actionYellow
-                            ) {
-                                guard let pId = multipeerService.myClaimedPlayerId else { return }
-                                SoundManager.play(.buttonTap)
-                                multipeerService.sendAction(.sellHouse(propertyId: prop.id, playerId: pId))
-                                selectedPropertyForAction = nil
-                            }
-                        }
-                        
-                        // Hipotecar / Resgatar Hipoteca
-                        if prop.isMortgaged {
-                            actionSheetButton(
-                                title: "Resgatar Hipoteca",
-                                subtitle: "Pagar ao Banco: \(prop.unmortgageCost.asCurrency)",
-                                icon: "arrow.counterclockwise.circle.fill",
-                                color: AppTheme.actionBlue
-                            ) {
-                                guard let pId = multipeerService.myClaimedPlayerId else { return }
-                                SoundManager.play(.buttonTap)
-                                multipeerService.sendAction(.unmortgageProperty(propertyId: prop.id, playerId: pId))
-                                selectedPropertyForAction = nil
-                            }
-                        } else if prop.canMortgage {
-                            actionSheetButton(
-                                title: "Hipotecar Imóvel 📄",
-                                subtitle: "Receber do Banco: \(prop.mortgageValue.asCurrency)",
-                                icon: "doc.plaintext.fill",
-                                color: AppTheme.gameCoral
-                            ) {
-                                guard let pId = multipeerService.myClaimedPlayerId else { return }
-                                SoundManager.play(.buttonTap)
-                                multipeerService.sendAction(.mortgageProperty(propertyId: prop.id, playerId: pId))
-                                selectedPropertyForAction = nil
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    
-                    // Cobrar Aluguel de Amigo que Caiu Aqui
-                    if !prop.isMortgaged && !otherPlayers.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("COBRAR ALUGUEL DE JOGADOR")
-                                .font(.system(size: 10, weight: .black, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack.opacity(0.7))
-                                .tracking(0.6)
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 16) {
+                        // Cabeçalho da Escritura
+                        VStack(spacing: 6) {
+                            PlayfulPosterTitle(text: prop.name, size: 26, ink: PlayfulPalette.ink)
                             
-                            ForEach(otherPlayers) { other in
-                                Button {
-                                    SoundManager.play(.salary)
-                                    HapticManager.impact(.heavy)
-                                    multipeerService.sendAction(.chargeRent(propertyId: prop.id, payerId: other.id, diceSum: nil))
+                            Text(prop.group.displayName)
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(PlayfulPalette.cobaltText)
+                        }
+                        .padding(.top, 10)
+                        
+                        VStack(spacing: 10) {
+                            // Construir Casa
+                            if prop.canBuildHouse {
+                                actionSheetButton(
+                                    title: prop.housesCount == 4 ? "Construir Hotel 🏨" : "Construir Casa 🏠",
+                                    subtitle: "Custo: \(prop.houseCost.asCurrency)",
+                                    icon: "hammer.fill",
+                                    color: PlayfulPalette.emerald,
+                                    iconForeground: .white
+                                ) {
+                                    guard let pId = multipeerService.myClaimedPlayerId else { return }
+                                    SoundManager.play(.buttonTap)
+                                    multipeerService.sendAction(.buildHouse(propertyId: prop.id, playerId: pId))
                                     selectedPropertyForAction = nil
-                                } label: {
-                                    HStack {
-                                        Circle()
-                                            .fill(other.color.color)
-                                            .frame(width: 14, height: 14)
-                                        Text("\(other.name) caiu aqui")
-                                            .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                            .foregroundStyle(AppTheme.strokeBlack)
-                                        Spacer()
-                                        Text("Cobrar")
-                                            .font(.system(size: 11, weight: .black, design: .rounded))
-                                            .foregroundStyle(AppTheme.strokeBlack)
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 5)
-                                            .background(AppTheme.actionGreen)
-                                            .clipShape(Capsule())
-                                            .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
-                                    }
-                                    .padding(12)
-                                    .background(Color.white)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                                }
+                            }
+                            
+                            // Vender Casa
+                            if prop.canSellHouse {
+                                actionSheetButton(
+                                    title: "Vender Casa (-1🏠)",
+                                    subtitle: "Reembolso: \(prop.houseSellRefund.asCurrency)",
+                                    icon: "arrow.down.square.fill",
+                                    color: PlayfulPalette.gold,
+                                    iconForeground: PlayfulPalette.inkDeep
+                                ) {
+                                    guard let pId = multipeerService.myClaimedPlayerId else { return }
+                                    SoundManager.play(.buttonTap)
+                                    multipeerService.sendAction(.sellHouse(propertyId: prop.id, playerId: pId))
+                                    selectedPropertyForAction = nil
+                                }
+                            }
+                            
+                            // Hipotecar / Resgatar Hipoteca
+                            if prop.isMortgaged {
+                                actionSheetButton(
+                                    title: "Resgatar Hipoteca",
+                                    subtitle: "Pagar ao Banco: \(prop.unmortgageCost.asCurrency)",
+                                    icon: "arrow.counterclockwise.circle.fill",
+                                    color: PlayfulPalette.cobalt,
+                                    iconForeground: .white
+                                ) {
+                                    guard let pId = multipeerService.myClaimedPlayerId else { return }
+                                    SoundManager.play(.buttonTap)
+                                    multipeerService.sendAction(.unmortgageProperty(propertyId: prop.id, playerId: pId))
+                                    selectedPropertyForAction = nil
+                                }
+                            } else if prop.canMortgage {
+                                actionSheetButton(
+                                    title: "Hipotecar Imóvel 📄",
+                                    subtitle: "Receber do Banco: \(prop.mortgageValue.asCurrency)",
+                                    icon: "doc.plaintext.fill",
+                                    color: PlayfulPalette.crimson,
+                                    iconForeground: .white
+                                ) {
+                                    guard let pId = multipeerService.myClaimedPlayerId else { return }
+                                    SoundManager.play(.buttonTap)
+                                    multipeerService.sendAction(.mortgageProperty(propertyId: prop.id, playerId: pId))
+                                    selectedPropertyForAction = nil
                                 }
                             }
                         }
                         .padding(.horizontal, 20)
+                        
+                        // Cobrar Aluguel de Amigo que Caiu Aqui
+                        if !prop.isMortgaged && !otherPlayers.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("COBRAR ALUGUEL DE JOGADOR")
+                                    .font(.system(size: 10, weight: .black, design: .rounded))
+                                    .foregroundStyle(PlayfulPalette.slateText)
+                                    .tracking(0.6)
+                                
+                                ForEach(otherPlayers) { other in
+                                    Button {
+                                        SoundManager.play(.salary)
+                                        HapticManager.impact(.heavy)
+                                        multipeerService.sendAction(.chargeRent(propertyId: prop.id, payerId: other.id, diceSum: nil))
+                                        selectedPropertyForAction = nil
+                                    } label: {
+                                        HStack {
+                                            Circle()
+                                                .fill(other.color.color)
+                                                .frame(width: 14, height: 14)
+                                                .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                            Text("\(other.name) caiu aqui")
+                                                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                                .foregroundStyle(PlayfulPalette.ink)
+                                            Spacer()
+                                            Text("Cobrar")
+                                                .font(.system(size: 11, weight: .black, design: .rounded))
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 5)
+                                                .playful3DSurface(.emerald, cornerRadius: 999, depth: 2.5)
+                                        }
+                                        .padding(12)
+                                        .playful3DSurface(.white, cornerRadius: 16, depth: 3)
+                                    }
+                                    .accessibilityLabel("Cobrar aluguel de \(other.name)")
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                        
+                        Spacer(minLength: 12)
                     }
-                    
-                    Spacer()
                 }
             }
             .navigationTitle("Ações do Imóvel")
@@ -1076,6 +1004,7 @@ struct PlayerPersonalWalletView: View {
                         selectedPropertyForAction = nil
                     }
                     .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
         }
@@ -1086,38 +1015,40 @@ struct PlayerPersonalWalletView: View {
         subtitle: String,
         icon: String,
         color: Color,
+        iconForeground: Color = .white,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(AppTheme.strokeBlack)
-                    .frame(width: 36, height: 36)
-                    .background(color.opacity(0.3))
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
+                ZStack {
+                    Circle()
+                        .fill(color)
+                    Image(systemName: icon)
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(iconForeground)
+                }
+                .frame(width: 36, height: 36)
+                .overlay(Circle().stroke(Color.white, lineWidth: 2))
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 14, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.ink)
                     Text(subtitle)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppTheme.textSecondary)
+                        .foregroundStyle(PlayfulPalette.slateText)
                 }
                 
                 Spacer()
                 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.cobaltText)
             }
             .padding(12)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.8))
+            .playful3DSurface(.white, cornerRadius: 16, depth: 3)
         }
+        .accessibilityLabel("\(title). \(subtitle)")
     }
     
     // MARK: - Modais de Ajuste com Banco e Transferência
@@ -1156,77 +1087,81 @@ struct PlayerPersonalWalletView: View {
     ) -> some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground.ignoresSafeArea()
+                PlayfulStage.social.gradient.ignoresSafeArea()
                 
-                VStack(spacing: 20) {
-                    Text(title)
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
-                        .padding(.top, 16)
-                    
-                    // Valores Rápidos
-                    HStack(spacing: 8) {
-                        ForEach([50, 100, 200, 500], id: \.self) { val in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        PlayfulPosterTitle(text: title, size: 24, ink: PlayfulPalette.ink)
+                            .padding(.top, 12)
+                        
+                        // Valores Rápidos
+                        HStack(spacing: 8) {
+                            ForEach([50, 100, 200, 500], id: \.self) { val in
+                                Button {
+                                    SoundManager.play(.buttonTap)
+                                    onConfirm(Decimal(val), isDeposit ? "Recebido do Banco" : "Pago ao Banco")
+                                } label: {
+                                    Text("R$ \(val)")
+                                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                        .foregroundStyle(isDeposit ? Color.white : PlayfulPalette.inkDeep)
+                                        .padding(.vertical, 11)
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(Playful3DButtonStyle(
+                                    kind: isDeposit ? .emerald : .gold,
+                                    cornerRadius: 14,
+                                    depth: 3
+                                ))
+                                .accessibilityLabel("\(isDeposit ? "Receber" : "Pagar") R$ \(val)")
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        
+                        // Entrada de Valor Personalizado
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("OUTRO VALOR")
+                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .foregroundStyle(PlayfulPalette.slateText)
+                                .tracking(0.6)
+                            
+                            TextField("Valor (ex: 350)", text: $customAmountInput)
+                                .keyboardType(.numberPad)
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .foregroundStyle(PlayfulPalette.ink)
+                                .padding(12)
+                                .playful3DSurface(.white, cornerRadius: 14, depth: 3)
+                            
+                            TextField("Motivo (ex: Prisão / Sorte ou Revés)", text: $customReasonInput)
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(PlayfulPalette.ink)
+                                .padding(12)
+                                .playful3DSurface(.white, cornerRadius: 14, depth: 3)
+                            
                             Button {
-                                SoundManager.play(.buttonTap)
-                                onConfirm(Decimal(val), isDeposit ? "Recebido do Banco" : "Pago ao Banco")
+                                if let val = Decimal(string: customAmountInput), val > 0 {
+                                    SoundManager.play(.buttonTap)
+                                    onConfirm(val, customReasonInput.isEmpty ? nil : customReasonInput)
+                                    customAmountInput = ""
+                                    customReasonInput = ""
+                                }
                             } label: {
-                                Text("R$ \(val)")
-                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(AppTheme.strokeBlack)
-                                    .padding(.vertical, 10)
+                                Text("Confirmar")
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(.white)
                                     .frame(maxWidth: .infinity)
-                                    .background(isDeposit ? AppTheme.actionGreen : AppTheme.actionYellow)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                                    .padding(.vertical, 12)
                             }
+                            .buttonStyle(Playful3DButtonStyle(
+                                kind: isDeposit ? .emerald : .crimson,
+                                cornerRadius: 16,
+                                depth: 4
+                            ))
+                            .padding(.top, 8)
                         }
+                        .padding(.horizontal, 20)
+                        
+                        Spacer(minLength: 12)
                     }
-                    .padding(.horizontal, 20)
-                    
-                    // Entrada de Valor Personalizado
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("OUTRO VALOR")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
-                            .foregroundStyle(AppTheme.textSecondary)
-                        
-                        TextField("Valor (ex: 350)", text: $customAmountInput)
-                            .keyboardType(.numberPad)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .padding(12)
-                            .background(Color.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
-                        
-                        TextField("Motivo (ex: Prisão / Sorte ou Revés)", text: $customReasonInput)
-                            .font(.system(size: 14, weight: .medium))
-                            .padding(12)
-                            .background(Color.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
-                        
-                        Button {
-                            if let val = Decimal(string: customAmountInput), val > 0 {
-                                SoundManager.play(.buttonTap)
-                                onConfirm(val, customReasonInput.isEmpty ? nil : customReasonInput)
-                                customAmountInput = ""
-                                customReasonInput = ""
-                            }
-                        } label: {
-                            Text("Confirmar")
-                                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(isDeposit ? AppTheme.actionGreen : AppTheme.actionYellow)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.8))
-                        }
-                        .padding(.top, 8)
-                    }
-                    .padding(.horizontal, 20)
-                    
-                    Spacer()
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -1237,6 +1172,7 @@ struct PlayerPersonalWalletView: View {
                         showReceiveBankSheet = false
                     }
                     .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
         }
@@ -1248,87 +1184,88 @@ struct PlayerPersonalWalletView: View {
     private var transferToPlayerSheetView: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground.ignoresSafeArea()
+                PlayfulStage.social.gradient.ignoresSafeArea()
                 
-                VStack(spacing: 20) {
-                    Text("Pagar Jogador")
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
-                        .padding(.top, 16)
-                    
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("SELECIONE O DESTINATÁRIO")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
-                            .foregroundStyle(AppTheme.textSecondary)
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        PlayfulPosterTitle(text: "Pagar Jogador", size: 24, ink: PlayfulPalette.ink)
+                            .padding(.top, 12)
                         
-                        ForEach(otherPlayers) { other in
-                            Button {
-                                selectedReceiverId = other.id
-                            } label: {
-                                HStack {
-                                    Circle()
-                                        .fill(other.color.color)
-                                        .frame(width: 14, height: 14)
-                                    Text(other.name)
-                                        .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(AppTheme.strokeBlack)
-                                    Spacer()
-                                    if selectedReceiverId == other.id {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(AppTheme.actionGreen)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("SELECIONE O DESTINATÁRIO")
+                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .foregroundStyle(PlayfulPalette.slateText)
+                                .tracking(0.6)
+                            
+                            ForEach(otherPlayers) { other in
+                                let isSelected = selectedReceiverId == other.id
+                                Button {
+                                    selectedReceiverId = other.id
+                                } label: {
+                                    HStack {
+                                        Circle()
+                                            .fill(other.color.color)
+                                            .frame(width: 14, height: 14)
+                                            .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                        Text(other.name)
+                                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                            .foregroundStyle(PlayfulPalette.ink)
+                                        Spacer()
+                                        if isSelected {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .foregroundStyle(PlayfulPalette.cobaltText)
+                                        }
                                     }
+                                    .padding(12)
+                                    .playful3DSurface(.white, cornerRadius: 14, depth: isSelected ? 3.5 : 2.5)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .stroke(isSelected ? PlayfulPalette.cobaltText : PlayfulPalette.slateBorder, lineWidth: isSelected ? 2 : 1)
+                                    )
                                 }
-                                .padding(12)
-                                .background(Color.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(selectedReceiverId == other.id ? AppTheme.actionGreen : AppTheme.strokeBlack, lineWidth: 1.8)
-                                )
+                                .accessibilityLabel("Selecionar \(other.name)")
                             }
                         }
-                    }
-                    .padding(.horizontal, 20)
-                    
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("VALOR DA TRANSFERÊNCIA")
-                            .font(.system(size: 10, weight: .black, design: .rounded))
-                            .foregroundStyle(AppTheme.textSecondary)
+                        .padding(.horizontal, 20)
                         
-                        TextField("Valor em R$", text: $transferAmountInput)
-                            .keyboardType(.numberPad)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .padding(12)
-                            .background(Color.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
-                        
-                        Button {
-                            guard let pId = multipeerService.myClaimedPlayerId,
-                                  let targetId = selectedReceiverId,
-                                  let amount = Decimal(string: transferAmountInput), amount > 0 else { return }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("VALOR DA TRANSFERÊNCIA")
+                                .font(.system(size: 10, weight: .black, design: .rounded))
+                                .foregroundStyle(PlayfulPalette.slateText)
+                                .tracking(0.6)
                             
-                            SoundManager.play(.salary)
-                            HapticManager.impact(.heavy)
-                            multipeerService.sendAction(.transferMoney(fromPlayerId: pId, toPlayerId: targetId, amount: amount))
-                            transferAmountInput = ""
-                            selectedReceiverId = nil
-                            showTransferPlayerSheet = false
-                        } label: {
-                            Text("Realizar Pagamento")
-                                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(AppTheme.actionGreen)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.8))
+                            TextField("Valor em R$", text: $transferAmountInput)
+                                .keyboardType(.numberPad)
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .foregroundStyle(PlayfulPalette.ink)
+                                .padding(12)
+                                .playful3DSurface(.white, cornerRadius: 14, depth: 3)
+                            
+                            Button {
+                                guard let pId = multipeerService.myClaimedPlayerId,
+                                      let targetId = selectedReceiverId,
+                                      let amount = Decimal(string: transferAmountInput), amount > 0 else { return }
+                                
+                                SoundManager.play(.salary)
+                                HapticManager.impact(.heavy)
+                                multipeerService.sendAction(.transferMoney(fromPlayerId: pId, toPlayerId: targetId, amount: amount))
+                                transferAmountInput = ""
+                                selectedReceiverId = nil
+                                showTransferPlayerSheet = false
+                            } label: {
+                                Text("Realizar Pagamento")
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                            }
+                            .buttonStyle(Playful3DButtonStyle(kind: .emerald, cornerRadius: 16, depth: 4))
+                            .padding(.top, 6)
                         }
-                        .padding(.top, 6)
+                        .padding(.horizontal, 20)
+                        
+                        Spacer(minLength: 12)
                     }
-                    .padding(.horizontal, 20)
-                    
-                    Spacer()
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -1338,8 +1275,13 @@ struct PlayerPersonalWalletView: View {
                         showTransferPlayerSheet = false
                     }
                     .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
         }
     }
+}
+
+#Preview {
+    PlayerPersonalWalletView(onDisconnect: {})
 }

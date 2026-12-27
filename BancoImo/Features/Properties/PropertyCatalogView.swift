@@ -60,14 +60,15 @@ struct PropertyCatalogView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground
+                PlayfulStage.properties.gradient
                     .ignoresSafeArea()
                 
                 VStack(spacing: 12) {
+                    catalogHeader
+                    
                     // MARK: - 1. Métricas Rápidas do Mercado Imobiliário
                     marketSummaryCard
                         .padding(.horizontal, 16)
-                        .padding(.top, 6)
                     
                     // MARK: - 2. Filtros de Categoria
                     categoryFilterPicker
@@ -111,13 +112,25 @@ struct PropertyCatalogView: View {
                         dismiss()
                     }
                     .font(.headline.weight(.heavy))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
             .sheet(item: $activePropertyForRent) { property in
                 QuickRentModalView(viewModel: viewModel, property: property)
             }
         }
+    }
+    
+    // MARK: - Cabeçalho Pôster
+    
+    private var catalogHeader: some View {
+        HStack(spacing: 10) {
+            PlayfulPosterTitle(text: "IMÓVEIS", size: 30)
+            Spacer()
+            PlayfulMedallion(initial: "R", color: PlayfulPalette.cobalt, size: 36)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
     }
     
     // MARK: - Métricas Resumidas da Mesa
@@ -128,62 +141,84 @@ struct PropertyCatalogView: View {
                 icon: "building.2.fill",
                 title: "VENDIDOS",
                 value: "\(viewModel.totalPropertiesOwnedCount)/\(viewModel.properties.count)",
-                color: AppTheme.actionYellow
+                color: PlayfulPalette.gold,
+                darkInk: true
             )
             
             summaryMetricItem(
                 icon: "house.fill",
                 title: "CASAS",
                 value: "\(viewModel.totalHousesBuilt)",
-                color: AppTheme.actionGreen
+                color: PlayfulPalette.emerald
             )
             
             summaryMetricItem(
                 icon: "building.fill",
                 title: "HOTÉIS",
                 value: "\(viewModel.totalHotelsBuilt)",
-                color: AppTheme.actionCoral
+                color: PlayfulPalette.crimson
             )
         }
     }
     
-    private func summaryMetricItem(icon: String, title: String, value: String, color: Color) -> some View {
-        HStack(spacing: 6) {
+    private func summaryMetricItem(
+        icon: String,
+        title: String,
+        value: String,
+        color: Color,
+        darkInk: Bool = false
+    ) -> some View {
+        HStack(spacing: 7) {
             ZStack {
                 Circle()
-                    .fill(color.opacity(0.2))
-                    .frame(width: 26, height: 26)
+                    .fill(color)
                 Image(systemName: icon)
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(color)
+                    .font(.system(size: 11, weight: .black))
+                    .foregroundStyle(darkInk ? AppTheme.strokeBlack : Color.white)
             }
+            .frame(width: 26, height: 26)
+            .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1.5))
             
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.system(size: 8, weight: .black, design: .rounded))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Text(value)
                     .font(.system(size: 13, weight: .black, design: .rounded))
-                    .foregroundStyle(AppTheme.textPrimary)
+                    .foregroundStyle(PlayfulPalette.ink)
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack.opacity(0.12), lineWidth: 1.2))
+        .playful3DSurface(.white, cornerRadius: 16, depth: 3)
     }
     
     // MARK: - Filtro de Categoria
     
     private var categoryFilterPicker: some View {
-        Picker("Filtro", selection: $selectedFilter) {
+        HStack(spacing: 4) {
             ForEach(PropertyFilterType.allCases) { filter in
-                Text(filter.rawValue).tag(filter)
+                let isSelected = selectedFilter == filter
+                Button {
+                    selectedFilter = filter
+                } label: {
+                    Text(filter.rawValue)
+                        .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(isSelected ? PlayfulPalette.yellowAccent : PlayfulPalette.ink)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                }
+                .buttonStyle(Playful3DButtonStyle(
+                    kind: isSelected ? .dark : .white,
+                    cornerRadius: 999,
+                    depth: isSelected ? 2.5 : 1.5
+                ))
+                .accessibilityLabel(filter.rawValue)
             }
         }
-        .pickerStyle(.segmented)
+        .padding(4)
+        .playful3DSurface(.white, cornerRadius: 999, depth: 3)
         .onChange(of: selectedFilter) { _, _ in
             HapticManager.selection()
             SoundManager.play(.buttonTap)
@@ -201,15 +236,16 @@ struct PropertyCatalogView: View {
                     HapticManager.selection()
                 } label: {
                     Text("Todos (\(viewModel.properties.count))")
-                        .font(.caption.weight(.heavy))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(selectedPlayerIdFilter == nil ? AppTheme.actionYellow : Color.white.opacity(0.25))
-                        .foregroundStyle(selectedPlayerIdFilter == nil ? AppTheme.strokeBlack : Color.white)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: selectedPlayerIdFilter == nil ? 1.5 : 0.8))
+                        .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(selectedPlayerIdFilter == nil ? AppTheme.strokeBlack : PlayfulPalette.ink)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(Playful3DButtonStyle(
+                    kind: selectedPlayerIdFilter == nil ? .gold : .white,
+                    cornerRadius: 999,
+                    depth: 2.5
+                ))
                 
                 ForEach(viewModel.players) { player in
                     let count = viewModel.properties(for: player.id).count
@@ -222,17 +258,19 @@ struct PropertyCatalogView: View {
                             Circle()
                                 .fill(player.color.color)
                                 .frame(width: 8, height: 8)
+                                .overlay(Circle().stroke(Color.white, lineWidth: 1))
                             Text("\(player.name) (\(count))")
-                                .font(.caption.weight(.heavy))
+                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(isSelected ? AppTheme.actionYellow : Color.white.opacity(0.25))
-                        .foregroundStyle(isSelected ? AppTheme.strokeBlack : Color.white)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: isSelected ? 1.5 : 0.8))
+                        .foregroundStyle(isSelected ? AppTheme.strokeBlack : PlayfulPalette.ink)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(Playful3DButtonStyle(
+                        kind: isSelected ? .gold : .white,
+                        cornerRadius: 999,
+                        depth: 2.5
+                    ))
                 }
             }
             .padding(.horizontal, 16)
@@ -242,17 +280,27 @@ struct PropertyCatalogView: View {
     private var emptyStateView: some View {
         VStack(spacing: 10) {
             Spacer()
-            Image(systemName: "house.slash.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(Color.white.opacity(0.6))
+            ZStack {
+                Circle()
+                    .fill(PlayfulPalette.gold.opacity(0.32))
+                Image(systemName: "house.slash.fill")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(PlayfulPalette.cobaltText)
+            }
+            .frame(width: 66, height: 66)
+            .playful3DSurface(.white, cornerRadius: 33, depth: 3)
             Text("Nenhum imóvel encontrado")
-                .font(.headline.weight(.heavy))
-                .foregroundStyle(Color.white)
+                .font(.system(size: 16, weight: .heavy, design: .rounded))
+                .foregroundStyle(PlayfulPalette.ink)
             Text("Tente alterar o termo da busca ou os filtros selecionados.")
-                .font(.caption)
-                .foregroundStyle(Color.white.opacity(0.8))
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(PlayfulPalette.slateText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
             Spacer()
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
     }
 }
 

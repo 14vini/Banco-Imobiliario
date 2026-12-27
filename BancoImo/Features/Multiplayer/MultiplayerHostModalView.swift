@@ -27,51 +27,54 @@ struct MultiplayerHostModalView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground
+                PlayfulStage.social.gradient
                     .ignoresSafeArea()
                 
-                ScrollView {
-                    VStack(spacing: 24) {
-                        // MARK: 1. QR Code 3D Neo-Brutalist
-                        VStack(spacing: 8) {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        // MARK: 1. Cabeçalho Pôster e QR Code 3D
+                        VStack(spacing: 14) {
+                            PlayfulPosterTitle(text: "MESA P2P", size: 36, ink: PlayfulPalette.ink)
+                            
+                            Text("Compartilhe o QR Code para os iPhones entrarem na sua mesa")
+                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .foregroundStyle(PlayfulPalette.slateText)
+                                .multilineTextAlignment(.center)
+                            
                             QRCodeGeneratorView(
                                 qrDataString: qrCodePayloadString,
                                 sessionPin: multipeerService.currentSessionId,
                                 hostName: multipeerService.myPeerID.displayName
                             )
                         }
-                        .padding(.top, 12)
+                        .padding(.top, 8)
                         
                         // MARK: 2. Instruções Rápidas para os Amigos
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle()
-                                    .fill(AppTheme.actionYellow)
-                                    .frame(width: 32, height: 32)
-                                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                                    .fill(PlayfulPalette.gold)
                                 Image(systemName: "iphone.gen3")
                                     .font(.system(size: 15, weight: .black))
-                                    .foregroundStyle(AppTheme.strokeBlack)
+                                    .foregroundStyle(PlayfulPalette.inkDeep)
                             }
+                            .frame(width: 38, height: 38)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2.5))
+                            .playful3DSurface(.white, cornerRadius: 19, depth: 3)
                             
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Como os amigos conectam?")
                                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(AppTheme.strokeBlack)
+                                    .foregroundStyle(PlayfulPalette.ink)
                                 Text("Basta abrir o Banco Imobiliário no iPhone e tocar em \"Entrar por QR Code\".")
                                     .font(.system(size: 11.5, weight: .medium))
-                                    .foregroundStyle(AppTheme.textSecondary)
+                                    .foregroundStyle(PlayfulPalette.slateText)
                             }
                             
                             Spacer()
                         }
                         .padding(14)
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-                        )
+                        .playful3DSurface(.white, cornerRadius: 20, depth: 3.5)
                         .padding(.horizontal, 20)
                         
                         // MARK: 3. Dispositivos e Carteiras Conectadas
@@ -79,13 +82,13 @@ struct MultiplayerHostModalView: View {
                             HStack {
                                 HStack(spacing: 6) {
                                     Circle()
-                                        .fill(AppTheme.actionGreen)
+                                        .fill(PlayfulPalette.emerald)
                                         .frame(width: 8, height: 8)
-                                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                                     
                                     Text("DISPOSITIVOS CONECTADOS (\(multipeerService.connectedDevices.count))")
                                         .font(.system(size: 11, weight: .black, design: .rounded))
-                                        .foregroundStyle(AppTheme.strokeBlack.opacity(0.8))
+                                        .foregroundStyle(PlayfulPalette.ink)
                                         .tracking(0.8)
                                 }
                                 
@@ -98,17 +101,15 @@ struct MultiplayerHostModalView: View {
                                     VStack(spacing: 6) {
                                         Image(systemName: "antenna.radiowaves.left.and.right")
                                             .font(.system(size: 24))
-                                            .foregroundStyle(AppTheme.textSecondary.opacity(0.6))
+                                            .foregroundStyle(PlayfulPalette.cobaltText)
                                         Text("Aguardando conexões dos iPhones...")
                                             .font(.system(size: 12, weight: .bold, design: .rounded))
-                                            .foregroundStyle(AppTheme.textSecondary)
+                                            .foregroundStyle(PlayfulPalette.slateText)
                                     }
                                     .padding(.vertical, 20)
                                     Spacer()
                                 }
-                                .background(Color.white.opacity(0.7))
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
-                                .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppTheme.strokeBlack.opacity(0.2), lineWidth: 1))
+                                .playful3DSurface(.white, cornerRadius: 20, depth: 3)
                             } else {
                                 VStack(spacing: 8) {
                                     ForEach(multipeerService.connectedDevices) { device in
@@ -130,7 +131,7 @@ struct MultiplayerHostModalView: View {
                         dismiss()
                     }
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
             .onAppear {
@@ -145,18 +146,19 @@ struct MultiplayerHostModalView: View {
         HStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(AppTheme.actionGreen.opacity(0.2))
-                    .frame(width: 36, height: 36)
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
+                    .fill(PlayfulPalette.emerald)
                 Image(systemName: "iphone")
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(.white)
             }
+            .frame(width: 36, height: 36)
+            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+            .playful3DSurface(.white, cornerRadius: 18, depth: 2.5)
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(device.deviceDisplayName)
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.ink)
                 
                 if let claimedId = device.claimedPlayerId,
                    let player = viewModel.players.first(where: { $0.id == claimedId }) {
@@ -164,14 +166,15 @@ struct MultiplayerHostModalView: View {
                         Circle()
                             .fill(player.color.color)
                             .frame(width: 8, height: 8)
+                            .overlay(Circle().stroke(PlayfulPalette.slateBorder, lineWidth: 1))
                         Text("Controlando: \(player.name)")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .foregroundStyle(PlayfulPalette.slateText)
                     }
                 } else {
                     Text("Escolhendo peão...")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppTheme.textSecondary)
+                        .foregroundStyle(PlayfulPalette.slateText)
                 }
             }
             
@@ -183,13 +186,16 @@ struct MultiplayerHostModalView: View {
                 multipeerService.disconnectDevice(peerName: device.peerIdName)
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(AppTheme.gameCoral)
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundStyle(PlayfulPalette.crimson)
             }
+            .accessibilityLabel("Desconectar \(device.deviceDisplayName)")
         }
         .padding(12)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+        .playful3DSurface(.white, cornerRadius: 18, depth: 3)
     }
+}
+
+#Preview {
+    MultiplayerHostModalView(viewModel: GameViewModel())
 }

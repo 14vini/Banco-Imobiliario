@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Componente compacto e elegante de Dados Virtuais (Dice Roller) para jogos de tabuleiro.
-/// Ocupa espaço vertical mínimo, possui física 3D de rolagem, acabamento marfim tátil e detecção de duplos.
+/// Ocupa espaço vertical mínimo, possui física 3D de rolagem, acabamento tátil adaptativo e detecção de duplos.
 struct DiceRollerView: View {
     @Bindable var viewModel: GameViewModel
     
@@ -49,17 +49,16 @@ struct DiceRollerView: View {
             // MARK: - 2. Painel Central de Informação / Resultado
             VStack(alignment: .leading, spacing: 2) {
                 if viewModel.isRollingDice {
-                    // Estado Rolando com animação pulsante
                     HStack(spacing: 6) {
                         Image(systemName: "die.face.5.fill")
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.cobaltText)
                             .rotationEffect(.degrees(viewModel.isRollingDice ? 360 : 0))
                             .animation(.linear(duration: 0.4).repeatForever(autoreverses: false), value: viewModel.isRollingDice)
                         
                         Text("Rolando dados...")
                             .font(.system(size: 13, weight: .black, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.ink)
                     }
                 } else if viewModel.consecutiveDoublesCount >= 3 {
                     // Alerta de 3º Duplo (Prisão)
@@ -69,10 +68,10 @@ struct DiceRollerView: View {
                         Text("3º DUPLO! Vá para a Prisão")
                             .font(.system(size: 12, weight: .black, design: .rounded))
                     }
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(AppTheme.gameCoral)
+                    .background(PlayfulPalette.crimson)
                     .clipShape(Capsule())
                 } else if isDouble {
                     // Comemoração de Duplo
@@ -83,18 +82,15 @@ struct DiceRollerView: View {
                             Text("DUPLO \(viewModel.dice1)! (Soma: \(totalSum))")
                                 .font(.system(size: 12, weight: .black, design: .rounded))
                         }
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.inkDeep)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(AppTheme.gameYellow)
+                        .background(PlayfulPalette.gold)
                         .clipShape(Capsule())
-                        .overlay(
-                            Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1)
-                        )
                         
                         Text("Jogue novamente!")
                             .font(.system(size: 10, weight: .heavy, design: .rounded))
-                            .foregroundStyle(AppTheme.gameGreen)
+                            .foregroundStyle(PlayfulPalette.cobaltText)
                             .padding(.leading, 2)
                     }
                 } else {
@@ -102,15 +98,15 @@ struct DiceRollerView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text("Soma:")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .foregroundStyle(PlayfulPalette.slateText)
                         
                         Text("\(totalSum)")
                             .font(.system(size: 20, weight: .heavy, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.ink)
                         
                         Text("(\(viewModel.dice1) + \(viewModel.dice2))")
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundStyle(AppTheme.textSecondary.opacity(0.8))
+                            .foregroundStyle(PlayfulPalette.slateText)
                     }
                 }
             }
@@ -118,19 +114,9 @@ struct DiceRollerView: View {
             
             // MARK: - 3. Botão Rolar 3D Tátil + Botão Ocultar
             HStack(spacing: 8) {
-                // Botão Rolar em 3D Tátil
-                Tactile3DButton(
-                    faceGradient: AppTheme.actionYellowGradient,
-                    depthColor: AppTheme.actionYellowDark,
-                    cornerRadius: 12,
-                    depth: 4.0,
-                    strokeColor: AppTheme.strokeBlack,
-                    strokeWidth: 1.8,
-                    highlightColor: Color.white.opacity(0.65),
-                    action: {
-                        triggerRollWithHaptic()
-                    }
-                ) {
+                Button {
+                    triggerRollWithHaptic()
+                } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.system(size: 11, weight: .black))
@@ -140,10 +126,11 @@ struct DiceRollerView: View {
                         Text(viewModel.isRollingDice ? "Rolando" : "Rolar")
                             .font(.system(size: 12, weight: .black, design: .rounded))
                     }
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.inkDeep)
                     .padding(.horizontal, 10)
                     .frame(height: 30)
                 }
+                .buttonStyle(Playful3DButtonStyle(kind: .yellow, cornerRadius: 14, depth: 3.5))
                 .disabled(viewModel.isRollingDice)
                 
                 // Botão Fechar / Ocultar Bandeja
@@ -156,9 +143,9 @@ struct DiceRollerView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(AppTheme.textSecondary)
+                        .foregroundStyle(PlayfulPalette.slateText)
                         .frame(width: 24, height: 24)
-                        .background(Color.black.opacity(0.05))
+                        .background(PlayfulPalette.slateBorder.opacity(0.45))
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -167,13 +154,7 @@ struct DiceRollerView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 1.5)
-        )
-        .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
+        .playful3DSurface(.white, cornerRadius: 22, depth: 4)
     }
     
     private func triggerRollWithHaptic() {
@@ -191,7 +172,7 @@ struct DiceRollerView: View {
 
 // MARK: - Componente Visual de Dado 3D com Física de Rolagem e Pips Geométricos
 
-/// Dado 3D realista com cantos arredondados, acabamento marfim, pips proporcionais e animação de rotação multi-eixo.
+/// Dado 3D com cantos arredondados, acabamento adaptativo, pips proporcionais e animação de rotação multi-eixo.
 struct RealisticDieView: View {
     let value: Int
     let isRolling: Bool
@@ -199,7 +180,6 @@ struct RealisticDieView: View {
     
     let size: CGFloat = 38
     
-    // Estado local para interpolação de rotação 3D suave
     @State private var rollAngleX: Double = 0
     @State private var rollAngleY: Double = 0
     @State private var rollAngleZ: Double = 0
@@ -209,18 +189,21 @@ struct RealisticDieView: View {
         ZStack {
             // Sombra de contato inferior
             RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(Color.black.opacity(0.20))
+                .fill(PlayfulPalette.inkDeep.opacity(0.22))
                 .frame(width: size, height: size)
                 .offset(y: 3)
                 .blur(radius: 2)
             
-            // Corpo principal do Dado (Acabamento Marfim / Pearl)
+            // Corpo principal do Dado (face clara / ardósia elevada no escuro)
             RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color.white,
-                            Color(red: 0.95, green: 0.95, blue: 0.97)
+                            PlayfulPalette.surface,
+                            PlayfulPalette.adaptive(
+                                light: Color(red: 0.95, green: 0.96, blue: 0.98),
+                                dark: Color(red: 0.15, green: 0.20, blue: 0.30)
+                            )
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -228,12 +211,10 @@ struct RealisticDieView: View {
                 )
                 .frame(width: size, height: size)
                 .overlay(
-                    // Borda Neo-Brutalist nítida
                     RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                        .stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                        .strokeBorder(PlayfulPalette.slateBorder, lineWidth: 1)
                 )
                 .overlay(
-                    // Brilho especular sutil no canto superior esquerdo
                     RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
                         .stroke(
                             LinearGradient(
@@ -264,7 +245,6 @@ struct RealisticDieView: View {
         .rotationEffect(.degrees(rollAngleZ))
         .onChange(of: isRolling) { _, rolling in
             if rolling {
-                // Inicia o salto e rotação 3D
                 withAnimation(.easeOut(duration: 0.15)) {
                     verticalBounce = -10
                 }
@@ -274,7 +254,6 @@ struct RealisticDieView: View {
                     rollAngleZ = Double.random(in: -15...15)
                 }
             } else {
-                // Pouso com amortecimento físico elástico
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) {
                     verticalBounce = 0
                     rollAngleX = 0
@@ -289,15 +268,14 @@ struct RealisticDieView: View {
     
     @ViewBuilder
     private func diePipsView(for val: Int) -> some View {
-        let pipDiameter: CGFloat = size * 0.18 // ~7pt
-        let centerPipDiameter: CGFloat = size * 0.23 // ~9pt para o 1 vermelho
-        let pipColor = Color(red: 0.13, green: 0.13, blue: 0.15)
+        let pipDiameter: CGFloat = size * 0.18
+        let centerPipDiameter: CGFloat = size * 0.23
+        let pipColor = PlayfulPalette.ink
         
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
             
-            // Coordenadas relativas simétricas
             let leftX: CGFloat = w * 0.25
             let midX: CGFloat = w * 0.50
             let rightX: CGFloat = w * 0.75
@@ -309,7 +287,6 @@ struct RealisticDieView: View {
             ZStack {
                 switch val {
                 case 1:
-                    // 1: Ponto vermelho clássico ampliado no centro
                     Circle()
                         .fill(
                             RadialGradient(
@@ -323,25 +300,21 @@ struct RealisticDieView: View {
                         .position(x: midX, y: midY)
                     
                 case 2:
-                    // 2: Top-Left, Bottom-Right
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: botY)
                     
                 case 3:
-                    // 3: Diagonal completa
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: midX, y: midY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: botY)
                     
                 case 4:
-                    // 4: 4 Cantos
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: botY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: botY)
                     
                 case 5:
-                    // 5: 4 Cantos + Centro
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: midX, y: midY)
@@ -349,7 +322,6 @@ struct RealisticDieView: View {
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: botY)
                     
                 case 6:
-                    // 6: Duas colunas de 3
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: rightX, y: topY)
                     singlePip(diameter: pipDiameter, color: pipColor).position(x: leftX, y: midY)
@@ -369,9 +341,8 @@ struct RealisticDieView: View {
             .fill(color)
             .frame(width: diameter, height: diameter)
             .overlay(
-                // Efeito sutil de profundidade
                 Circle()
-                    .stroke(Color.black.opacity(0.3), lineWidth: 0.5)
+                    .stroke(PlayfulPalette.slateBorder.opacity(0.5), lineWidth: 0.5)
             )
     }
 }
@@ -391,5 +362,5 @@ struct RealisticDieView: View {
         }
     }
     .padding()
-    .background(AppTheme.gamePeriwinkle)
+    .background(PlayfulStage.transactions.gradient)
 }

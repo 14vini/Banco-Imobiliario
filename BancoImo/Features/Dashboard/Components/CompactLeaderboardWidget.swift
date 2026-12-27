@@ -31,11 +31,11 @@ struct CompactLeaderboardWidget: View {
             HStack(spacing: 6) {
                 Image(systemName: "trophy.fill")
                     .font(.system(size: 12, weight: .black))
-                    .foregroundStyle(AppTheme.actionYellow)
+                    .foregroundStyle(PlayfulPalette.goldDeep)
                 
                 Text("PLACAR DA MESA")
                     .font(.system(size: 11, weight: .black, design: .rounded))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(PlayfulPalette.ink)
                     .tracking(0.8)
                 
                 Spacer()
@@ -44,19 +44,16 @@ struct CompactLeaderboardWidget: View {
                     HStack(spacing: 4) {
                         Image(systemName: "crown.fill")
                             .font(.system(size: 9))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.inkDeep)
                         Text(leader.name)
                             .font(.system(size: 10, weight: .black, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.inkDeep)
                             .lineLimit(1)
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2.5)
-                    .background(AppTheme.actionYellow)
+                    .background(PlayfulPalette.gold)
                     .clipShape(Capsule())
-                    .overlay(
-                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1)
-                    )
                 }
             }
             .padding(.horizontal, 4)
@@ -77,20 +74,30 @@ struct CompactLeaderboardWidget: View {
                             // Posição no Ranking / Coroa
                             ZStack {
                                 Circle()
-                                    .fill(isLeader ? AppTheme.actionYellow : Color.white.opacity(0.18))
+                                    .fill(
+                                        isLeader
+                                            ? PlayfulPalette.gold
+                                            : PlayfulPalette.adaptive(
+                                                light: Color(red: 0.93, green: 0.95, blue: 0.98),
+                                                dark: Color(red: 0.16, green: 0.21, blue: 0.31)
+                                            )
+                                    )
                                     .frame(width: 20, height: 20)
                                     .overlay(
-                                        Circle().stroke(AppTheme.strokeBlack, lineWidth: isLeader ? 1.2 : 0.8)
+                                        Circle().strokeBorder(
+                                            isLeader ? PlayfulPalette.goldDeep.opacity(0.35) : PlayfulPalette.slateBorder,
+                                            lineWidth: 1
+                                        )
                                     )
                                 
                                 if isLeader {
                                     Image(systemName: "crown.fill")
                                         .font(.system(size: 9, weight: .black))
-                                        .foregroundStyle(AppTheme.strokeBlack)
+                                        .foregroundStyle(PlayfulPalette.inkDeep)
                                 } else {
                                     Text("\(index + 1)º")
                                         .font(.system(size: 9, weight: .black, design: .rounded))
-                                        .foregroundStyle(Color.white)
+                                        .foregroundStyle(PlayfulPalette.slateText)
                                 }
                             }
                             
@@ -99,14 +106,14 @@ struct CompactLeaderboardWidget: View {
                                 .fill(player.color.color)
                                 .frame(width: 14, height: 14)
                                 .overlay(
-                                    Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2)
+                                    Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.2)
                                 )
                             
-                            // Nome e Tag Ganhando
+                            // Nome e Tags
                             HStack(spacing: 4) {
                                 Text(player.name)
                                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(Color.white)
+                                    .foregroundStyle(PlayfulPalette.ink)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                                 
@@ -118,30 +125,30 @@ struct CompactLeaderboardWidget: View {
                                         Text("\(propCount)")
                                             .font(.system(size: 8, weight: .black))
                                     }
-                                    .foregroundStyle(Color.white.opacity(0.9))
+                                    .foregroundStyle(PlayfulPalette.slateText)
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 1)
-                                    .background(Color.white.opacity(0.18))
+                                    .background(PlayfulPalette.slateBorder.opacity(0.45))
                                     .clipShape(Capsule())
                                 }
                                 
                                 if isLeader {
                                     Text("LÍDER")
                                         .font(.system(size: 8, weight: .black))
-                                        .foregroundStyle(AppTheme.strokeBlack)
+                                        .foregroundStyle(PlayfulPalette.inkDeep)
                                         .padding(.horizontal, 5)
                                         .padding(.vertical, 1.5)
-                                        .background(AppTheme.actionYellow)
+                                        .background(PlayfulPalette.gold)
                                         .clipShape(Capsule())
                                 }
                                 
                                 if player.isBankrupt {
                                     Text("FALIDO")
                                         .font(.system(size: 8, weight: .black))
-                                        .foregroundStyle(Color.white)
+                                        .foregroundStyle(.white)
                                         .padding(.horizontal, 5)
                                         .padding(.vertical, 1.5)
-                                        .background(AppTheme.actionCoral)
+                                        .background(PlayfulPalette.crimson)
                                         .clipShape(Capsule())
                                 }
                             }
@@ -153,8 +160,8 @@ struct CompactLeaderboardWidget: View {
                                 .font(.system(size: 13, weight: .heavy, design: .rounded))
                                 .foregroundStyle(
                                     player.isBankrupt
-                                    ? Color.white.opacity(0.4)
-                                    : (isLeader ? AppTheme.actionYellow : Color.white)
+                                        ? PlayfulPalette.slateText
+                                        : (isLeader ? PlayfulPalette.cobaltText : PlayfulPalette.ink)
                                 )
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -163,17 +170,19 @@ struct CompactLeaderboardWidget: View {
                         .padding(.vertical, 7)
                         .background(
                             isSelected
-                            ? Color.white.opacity(0.28)
-                            : (isLeader ? Color.black.opacity(0.32) : Color.black.opacity(0.16))
+                                ? PlayfulPalette.gold.opacity(0.28)
+                                : (isLeader
+                                    ? PlayfulPalette.adaptive(light: Color(red: 0.97, green: 0.97, blue: 0.99), dark: Color(red: 0.16, green: 0.21, blue: 0.31))
+                                    : PlayfulPalette.adaptive(light: Color(red: 0.96, green: 0.98, blue: 1.0), dark: Color(red: 0.14, green: 0.19, blue: 0.28)))
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(
+                                .strokeBorder(
                                     isSelected
-                                    ? Color.white
-                                    : (isLeader ? AppTheme.actionYellow.opacity(0.5) : Color.white.opacity(0.08)),
-                                    lineWidth: isSelected ? 1.5 : 1
+                                        ? PlayfulPalette.goldDeep.opacity(0.55)
+                                        : (isLeader ? PlayfulPalette.gold.opacity(0.45) : PlayfulPalette.slateBorder.opacity(0.55)),
+                                    lineWidth: isSelected ? 1.6 : 1
                                 )
                         )
                     }
@@ -183,14 +192,21 @@ struct CompactLeaderboardWidget: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .top)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(red: 0.12, green: 0.15, blue: 0.24).opacity(0.92))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-        )
-        .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 3)
+        .playful3DSurface(.white, cornerRadius: 22, depth: 4)
     }
+}
+
+#Preview {
+    let players = [
+        Player(name: "Lucas", balance: 2000, color: .red),
+        Player(name: "Mariana", balance: 3200, color: .blue),
+        Player(name: "Kauã", balance: 950, color: .orange)
+    ]
+    return CompactLeaderboardWidget(
+        players: players,
+        selectedPlayerId: players[1].id,
+        onSelectPlayer: { _ in }
+    )
+    .padding()
+    .background(PlayfulStage.mesa.gradient)
 }

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Card moderno, limpo e direto do jogador ativo na mesa.
+/// Card moderno, limpo e direto do jogador ativo na mesa no estilo Stitch.
 /// Focado no essencial: Quem é a vez, saldo gigante legível e seletor rápido de jogadores.
 struct PlayfulHeroCardView: View {
     let player: Player
@@ -45,9 +45,14 @@ struct PlayfulHeroCardView: View {
         return player.balance == maxBalance && players.count > 1
     }
     
+    private var cardFaceGradient: LinearGradient {
+        player.isBankrupt
+            ? LinearGradient(colors: [Color(white: 0.38), Color(white: 0.26)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            : player.color.cardGradient
+    }
+    
     var body: some View {
         VStack(spacing: 10) {
-            // Seletor Horizontal de Jogadores da Mesa (Topo)
             if players.count > 1 {
                 playersQuickBar
             }
@@ -61,12 +66,11 @@ struct PlayfulHeroCardView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     // Linha Superior: Nome + Status da Vez + Coroa de Líder
                     HStack(alignment: .center, spacing: 10) {
-                        // Peão Circular do Jogador
                         ZStack {
                             Circle()
                                 .fill(player.color.color)
                                 .frame(width: 32, height: 32)
-                                .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                                .overlay(Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5))
                             
                             Text(String(player.name.prefix(1)).uppercased())
                                 .font(.system(size: 14, weight: .black, design: .rounded))
@@ -87,12 +91,11 @@ struct PlayfulHeroCardView: View {
                                         Text("1º LUGAR")
                                             .font(.system(size: 8.5, weight: .black))
                                     }
-                                    .foregroundStyle(AppTheme.strokeBlack)
+                                    .foregroundStyle(PlayfulPalette.inkDeep)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
-                                    .background(AppTheme.actionYellow)
+                                    .background(PlayfulPalette.gold)
                                     .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1))
                                 }
                                 
                                 if player.isBankrupt {
@@ -101,7 +104,7 @@ struct PlayfulHeroCardView: View {
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
-                                        .background(AppTheme.actionCoral)
+                                        .background(PlayfulPalette.crimson)
                                         .clipShape(Capsule())
                                 }
                             }
@@ -114,12 +117,11 @@ struct PlayfulHeroCardView: View {
                         
                         Spacer()
                         
-                        // Afordância discreta de toque
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(player.color.cardSubtextColor)
                             .padding(7)
-                            .background(Color.white.opacity(0.16))
+                            .background(Color.white.opacity(0.20))
                             .clipShape(Circle())
                     }
                     
@@ -129,8 +131,10 @@ struct PlayfulHeroCardView: View {
                             .font(.system(size: 40, weight: .heavy, design: .rounded))
                             .foregroundStyle(
                                 player.isBankrupt
-                                ? Color.white.opacity(0.6)
-                                : (player.balance >= 0 ? player.color.cardTextColor : AppTheme.actionCoral)
+                                    ? Color.white.opacity(0.7)
+                                    : (player.balance >= 0
+                                        ? player.color.cardTextColor
+                                        : (player.color == .yellow ? PlayfulPalette.inkDeep : .white))
                             )
                             .monospacedDigit()
                             .lineLimit(1)
@@ -159,7 +163,7 @@ struct PlayfulHeroCardView: View {
                             }
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
-                            .background(Color.white.opacity(0.16))
+                            .background(Color.white.opacity(0.20))
                             .clipShape(Capsule())
                         }
                         
@@ -176,37 +180,31 @@ struct PlayfulHeroCardView: View {
                     .foregroundStyle(player.color.cardTextColor)
                 }
                 .padding(18)
-                .background(
-                    player.isBankrupt
-                    ? LinearGradient(colors: [Color(white: 0.35), Color(white: 0.25)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    : player.color.cardGradient
-                )
-                .clipShape(RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous))
+                .background(cardFaceGradient)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(
-                    ZStack {
-                        RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                            .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
-                        RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                            .stroke(AppTheme.Elevation.specular, lineWidth: 1)
-                            .padding(1)
-                    }
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.75), lineWidth: 2.5)
                 )
-                .background(
-                    RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                        .fill(player.isBankrupt ? Color(white: 0.16) : player.color.cardDepthColor)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
-                                .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.45), Color.clear],
+                                startPoint: .topLeading,
+                                endPoint: .center
+                            ),
+                            lineWidth: 1.5
                         )
-                        .offset(y: AppTheme.Elevation.cardDepth)
+                        .padding(1)
                 )
-                .shadow(color: Color.black.opacity(0.14), radius: 9, x: 0, y: 5)
+                .playful3DSurface(.white, cornerRadius: 22, depth: 6)
             }
             .buttonStyle(.plain)
         }
     }
     
-    // MARK: - Barra Rápida de Seleção de Jogadores (Sem poluição)
+    // MARK: - Barra Rápida de Seleção de Jogadores
     
     private var playersQuickBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -224,24 +222,16 @@ struct PlayfulHeroCardView: View {
                             Circle()
                                 .fill(p.color.color)
                                 .frame(width: 12, height: 12)
-                                .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                                .overlay(Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1))
                             
                             Text(p.name)
                                 .font(.system(size: 11.5, weight: isCurrent ? .black : .bold, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(isCurrent ? PlayfulPalette.inkDeep : PlayfulPalette.ink)
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(isCurrent ? AppTheme.actionYellow : Color.white.opacity(0.78))
-                        .clipShape(Capsule())
-                        .overlay(
-                            Capsule().stroke(
-                                AppTheme.strokeBlack,
-                                lineWidth: isCurrent ? AppTheme.Elevation.softOutlineWidth : 0.8
-                            )
-                        )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(Playful3DButtonStyle(kind: isCurrent ? .gold : .white, cornerRadius: 999, depth: 2.5))
                 }
             }
             .padding(.horizontal, 2)
@@ -252,7 +242,7 @@ struct PlayfulHeroCardView: View {
 
 #Preview {
     ZStack {
-        AppTheme.gamePeriwinkle.ignoresSafeArea()
+        PlayfulStage.mesa.gradient.ignoresSafeArea()
         PlayfulHeroCardView(
             player: Player(name: "Kauã Vinícius", balance: 8465, color: .blue),
             players: [

@@ -15,7 +15,14 @@ struct QuickRentModalView: View {
     
     @State private var selectedPayerId: UUID? = nil
     @State private var companyDiceSum: Int = 7
-    @State private var wasPaid: Bool = false
+    
+    private var positiveInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.emerald, dark: PlayfulPalette.limeAccent)
+    }
+    
+    private var negativeInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.crimson, dark: Color(red: 1.0, green: 0.46, blue: 0.52))
+    }
     
     private var owner: Player? {
         guard let id = property.ownerId else { return nil }
@@ -45,188 +52,38 @@ struct QuickRentModalView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground
+                PlayfulStage.properties.gradient
                     .ignoresSafeArea()
                 
                 VStack(spacing: 16) {
+                    PlayfulPosterTitle(text: "COBRAR ALUGUEL", size: 26)
+                    
                     // MARK: - 1. Cartão do Imóvel & Dono
-                    VStack(spacing: 10) {
-                        // Header com Cor do Bairro
-                        HStack(spacing: 8) {
-                            Circle()
-                                .fill(property.group.headerColor)
-                                .frame(width: 14, height: 14)
-                                .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
-                            
-                            Text(property.name)
-                                .font(.headline.weight(.heavy))
-                                .foregroundStyle(AppTheme.textPrimary)
-                            
-                            Spacer()
-                            
-                            if property.isHotel {
-                                Text("HOTEL 🏨")
-                                    .font(.caption2.weight(.black))
-                                    .foregroundStyle(Color.white)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 3)
-                                    .background(AppTheme.actionCoral)
-                                    .clipShape(Capsule())
-                            } else if property.housesCount > 0 {
-                                Text("\(property.housesCount) CASAS 🏠")
-                                    .font(.caption2.weight(.black))
-                                    .foregroundStyle(AppTheme.strokeBlack)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 3)
-                                    .background(AppTheme.actionGreen.opacity(0.3))
-                                    .clipShape(Capsule())
-                            } else if hasMonopoly {
-                                Text("MONOPÓLIO 2x")
-                                    .font(.caption2.weight(.black))
-                                    .foregroundStyle(AppTheme.strokeBlack)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 3)
-                                    .background(AppTheme.actionYellow)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        
-                        Divider()
-                        
-                        // Dono
-                        if let owner = owner {
-                            HStack(spacing: 8) {
-                                Circle()
-                                    .fill(owner.color.color.gradient)
-                                    .frame(width: 24, height: 24)
-                                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
-                                
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text("Proprietário: \(owner.name)")
-                                        .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(AppTheme.textPrimary)
-                                    Text("Receberá o aluguel no caixa")
-                                        .font(.caption2)
-                                        .foregroundStyle(AppTheme.textSecondary)
-                                }
-                                Spacer()
-                            }
-                        }
-                    }
-                    .padding(16)
-                    .background(AppTheme.cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppTheme.strokeBlack, lineWidth: 2))
+                    propertySummaryCard
                     
                     // MARK: - 2. Visor 3D do Aluguel Calculado
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(red: 0.08, green: 0.09, blue: 0.13), Color(red: 0.14, green: 0.16, blue: 0.22)],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppTheme.strokeBlack, lineWidth: 2))
-                        
-                        VStack(spacing: 2) {
-                            Text("VALOR EXATO DO ALUGUEL")
-                                .font(.system(size: 9.5, weight: .black, design: .rounded))
-                                .foregroundStyle(Color.white.opacity(0.7))
-                                .tracking(1)
-                            
-                            Text(calculatedRent.asCurrency)
-                                .font(.system(size: 34, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.actionYellow)
-                                .shadow(color: AppTheme.actionYellow.opacity(0.4), radius: 4)
-                        }
-                        .padding(12)
-                    }
-                    .frame(height: 78)
+                    rentDisplayCard
                     
                     // MARK: - 3. Seletor de Quem Pagará o Aluguel
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Quem caiu neste imóvel?")
-                            .font(.subheadline.weight(.black))
-                            .foregroundStyle(Color.white)
-                        
-                        if eligiblePayers.isEmpty {
-                            Text("Não há outros jogadores ativos para cobrar.")
-                                .font(.caption)
-                                .foregroundStyle(Color.white.opacity(0.8))
-                        } else {
-                            VStack(spacing: 6) {
-                                ForEach(eligiblePayers) { player in
-                                    let isSelected = selectedPayerId == player.id
-                                    Button {
-                                        HapticManager.selection()
-                                        SoundManager.play(.buttonTap)
-                                        selectedPayerId = player.id
-                                    } label: {
-                                        HStack(spacing: 10) {
-                                            Circle()
-                                                .fill(player.color.color.gradient)
-                                                .frame(width: 22, height: 22)
-                                                .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
-                                            
-                                            Text(player.name)
-                                                .font(.subheadline.weight(.heavy))
-                                                .foregroundStyle(AppTheme.strokeBlack)
-                                            
-                                            Spacer()
-                                            
-                                            Text("Saldo: \(player.balance.asCurrency)")
-                                                .font(.caption.weight(.bold))
-                                                .foregroundStyle(AppTheme.textSecondary)
-                                            
-                                            if isSelected {
-                                                Image(systemName: "checkmark.circle.fill")
-                                                    .foregroundStyle(AppTheme.actionGreen)
-                                            }
-                                        }
-                                        .padding(10)
-                                        .background(isSelected ? AppTheme.actionCoral.opacity(0.18) : Color.white)
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 12)
-                                                .stroke(isSelected ? AppTheme.actionCoral : AppTheme.strokeBlack.opacity(0.15), lineWidth: isSelected ? 2 : 1)
-                                        )
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
+                    payerSelector
                     
                     Spacer()
                     
                     // MARK: - 4. Botão de Pagamento 3D Tátil
-                    Tactile3DButton(
-                        faceGradient: AppTheme.actionCoralGradient,
-                        depthColor: AppTheme.actionCoralDark,
-                        cornerRadius: 18,
-                        depth: 5.0,
-                        strokeWidth: 2.0,
-                        action: {
-                            guard let payerId = selectedPayerId else { return }
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                _ = viewModel.chargeRent(propertyId: property.id, paidBy: payerId, diceSum: companyDiceSum)
-                                dismiss()
-                            }
-                        }
+                    PlayfulPrimaryCTA(
+                        title: "Pagar Aluguel (\(calculatedRent.asCurrency))",
+                        icon: "dollarsign.arrow.circlepath",
+                        kind: .crimson,
+                        titleColor: .white,
+                        iconColor: .white,
+                        isEnabled: selectedPayerId != nil
                     ) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "dollarsign.arrow.circlepath")
-                                .font(.system(size: 16, weight: .black))
-                            Text("Pagar Aluguel (\(calculatedRent.asCurrency))")
-                                .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        guard let payerId = selectedPayerId else { return }
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            _ = viewModel.chargeRent(propertyId: property.id, paidBy: payerId, diceSum: companyDiceSum)
+                            dismiss()
                         }
-                        .foregroundStyle(Color.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 48)
                     }
-                    .disabled(selectedPayerId == nil)
                 }
                 .padding(20)
             }
@@ -237,7 +94,7 @@ struct QuickRentModalView: View {
                     Button("Cancelar") {
                         dismiss()
                     }
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(PlayfulPalette.ink)
                     .font(.subheadline.weight(.bold))
                 }
             }
@@ -248,4 +105,164 @@ struct QuickRentModalView: View {
         }
         .presentationDetents([.medium, .large])
     }
+    
+    // MARK: - Cartão do Imóvel
+    
+    private var propertySummaryCard: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(property.group.headerColor)
+                    .frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                
+                Text(property.name)
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                
+                Spacer()
+                
+                if property.isHotel {
+                    Text("HOTEL 🏨")
+                        .font(.system(size: 9.5, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(PlayfulPalette.crimson)
+                        .clipShape(Capsule())
+                } else if property.housesCount > 0 {
+                    Text("\(property.housesCount) CASAS 🏠")
+                        .font(.system(size: 9.5, weight: .black, design: .rounded))
+                        .foregroundStyle(positiveInk)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(PlayfulPalette.emerald.opacity(0.18))
+                        .clipShape(Capsule())
+                } else if hasMonopoly {
+                    Text("MONOPÓLIO 2x")
+                        .font(.system(size: 9.5, weight: .black, design: .rounded))
+                        .foregroundStyle(AppTheme.strokeBlack)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(PlayfulPalette.gold)
+                        .clipShape(Capsule())
+                }
+            }
+            
+            Divider().overlay(PlayfulPalette.slateBorder)
+            
+            // Dono
+            if let owner = owner {
+                HStack(spacing: 8) {
+                    PlayfulMedallion(
+                        initial: String(owner.name.prefix(1)).uppercased(),
+                        color: owner.color.color,
+                        size: 28
+                    )
+                    
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Proprietário: \(owner.name)")
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .foregroundStyle(PlayfulPalette.ink)
+                        Text("Receberá o aluguel no caixa")
+                            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                            .foregroundStyle(PlayfulPalette.slateText)
+                    }
+                    Spacer()
+                }
+            }
+        }
+        .padding(16)
+        .playful3DSurface(.white, cornerRadius: 20, depth: 4)
+    }
+    
+    // MARK: - Visor de Aluguel
+    
+    private var rentDisplayCard: some View {
+        ZStack {
+            VStack(spacing: 2) {
+                Text("VALOR EXATO DO ALUGUEL")
+                    .font(.system(size: 9.5, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.72))
+                    .tracking(1)
+                
+                Text(calculatedRent.asCurrency)
+                    .font(.system(size: 34, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.gold)
+                    .shadow(color: PlayfulPalette.gold.opacity(0.4), radius: 4)
+            }
+            .padding(12)
+        }
+        .frame(height: 78)
+        .playful3DSurface(.dark, cornerRadius: 18, depth: 4)
+    }
+    
+    // MARK: - Seletor de Pagador
+    
+    private var payerSelector: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Quem caiu neste imóvel?")
+                .font(.system(size: 14, weight: .black, design: .rounded))
+                .foregroundStyle(PlayfulPalette.ink)
+            
+            if eligiblePayers.isEmpty {
+                Text("Não há outros jogadores ativos para cobrar.")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText)
+            } else {
+                VStack(spacing: 6) {
+                    ForEach(eligiblePayers) { player in
+                        let isSelected = selectedPayerId == player.id
+                        Button {
+                            HapticManager.selection()
+                            SoundManager.play(.buttonTap)
+                            selectedPayerId = player.id
+                        } label: {
+                            HStack(spacing: 10) {
+                                Circle()
+                                    .fill(player.color.color.gradient)
+                                    .frame(width: 22, height: 22)
+                                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                
+                                Text(player.name)
+                                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(isSelected ? AppTheme.strokeBlack : PlayfulPalette.ink)
+                                
+                                Spacer()
+                                
+                                Text("Saldo: \(player.balance.asCurrency)")
+                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .foregroundStyle(isSelected ? AppTheme.strokeBlack.opacity(0.75) : PlayfulPalette.slateText)
+                                
+                                if isSelected {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(PlayfulPalette.inkDeep)
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                        }
+                        .buttonStyle(Playful3DButtonStyle(
+                            kind: isSelected ? .gold : .white,
+                            cornerRadius: 14,
+                            depth: 2.5
+                        ))
+                    }
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    let vm = GameViewModel()
+    vm.updateInitialBalance(2000)
+    vm.addPlayer(name: "Lucas", color: .red)
+    vm.addPlayer(name: "Mariana", color: .blue)
+    let property = Property.defaultProperties()[0]
+    var owned = property
+    owned.ownerId = vm.players.first?.id
+    return QuickRentModalView(viewModel: vm, property: owned)
 }

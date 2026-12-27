@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-/// Cartela clássica física de Título de Propriedade em 3D Neo-Brutalist,
-/// com cabeçalho colorido, tabela de aluguel por casa/hotel, badges de monopólio e botões de ação tátil.
+/// Cartela de Título de Propriedade do redesign Stitch: cabeçalho de bairro saturado sobre
+/// superfície 3D extrudada adaptativa, tabela de aluguéis e botões táteis de ação.
 struct PropertyCardView: View {
     @Bindable var viewModel: GameViewModel
     let property: Property
@@ -19,6 +19,14 @@ struct PropertyCardView: View {
     @State private var showTransferSheet: Bool = false
     @State private var transferBuyerId: UUID? = nil
     @State private var transferPriceString: String = ""
+    
+    private var positiveInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.emerald, dark: PlayfulPalette.limeAccent)
+    }
+    
+    private var negativeInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.crimson, dark: Color(red: 1.0, green: 0.46, blue: 0.52))
+    }
     
     private var owner: Player? {
         guard let id = property.ownerId else { return nil }
@@ -52,7 +60,7 @@ struct PropertyCardView: View {
                     standardPropertyRentTableView
                 }
                 
-                Divider()
+                Divider().overlay(PlayfulPalette.slateBorder)
                 
                 // Rodapé com Custos de Casas e Hipoteca
                 propertyCostFooterView
@@ -62,14 +70,10 @@ struct PropertyCardView: View {
                     .padding(.top, 4)
             }
             .padding(14)
-            .background(AppTheme.cardBackground)
+            .background(PlayfulPalette.surface)
         }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(AppTheme.strokeBlack, lineWidth: 2.0)
-        )
-        .shadow(color: Color.black.opacity(0.10), radius: 6, x: 0, y: 3)
+        .playful3DSurface(.white, cornerRadius: 20, depth: 4)
         // Sheet de Comprador (quando a propriedade está no Banco)
         .confirmationDialog(
             "Quem está comprando \(property.name)?",
@@ -101,10 +105,6 @@ struct PropertyCardView: View {
             Rectangle()
                 .fill(property.group.headerGradient)
                 .frame(height: 52)
-                .overlay(
-                    Rectangle()
-                        .stroke(AppTheme.strokeBlack, lineWidth: 1.5)
-                )
             
             VStack(spacing: 2) {
                 HStack(spacing: 4) {
@@ -124,6 +124,11 @@ struct PropertyCardView: View {
             }
             .padding(.horizontal, 10)
         }
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color.white.opacity(0.45))
+                .frame(height: 1.5)
+        }
     }
     
     // MARK: - Badge de Proprietário
@@ -135,11 +140,11 @@ struct PropertyCardView: View {
                     Circle()
                         .fill(owner.color.color.gradient)
                         .frame(width: 14, height: 14)
-                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                     
                     Text("Dono: \(owner.name)")
                         .font(.system(size: 11.5, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.ink)
                         .lineLimit(1)
                     
                     if hasMonopoly {
@@ -148,16 +153,15 @@ struct PropertyCardView: View {
                             .foregroundStyle(AppTheme.strokeBlack)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
-                            .background(AppTheme.actionYellow)
+                            .background(PlayfulPalette.gold)
                             .clipShape(Capsule())
-                            .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 0.8))
                     }
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(owner.color.color.opacity(0.12))
+                .background(owner.color.color.opacity(0.14))
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.strokeBlack.opacity(0.15), lineWidth: 1))
+                .overlay(Capsule().stroke(PlayfulPalette.slateBorder, lineWidth: 1))
             } else {
                 HStack(spacing: 4) {
                     Image(systemName: "banknote.fill")
@@ -165,12 +169,12 @@ struct PropertyCardView: View {
                     Text("Disponível no Banco")
                         .font(.system(size: 11, weight: .black, design: .rounded))
                 }
-                .foregroundStyle(AppTheme.strokeBlack)
+                .foregroundStyle(positiveInk)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(AppTheme.actionGreen.opacity(0.18))
+                .background(PlayfulPalette.emerald.opacity(0.18))
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.actionGreenDark.opacity(0.4), lineWidth: 1))
+                .overlay(Capsule().stroke(PlayfulPalette.emerald.opacity(0.35), lineWidth: 1))
             }
             
             Spacer()
@@ -182,7 +186,7 @@ struct PropertyCardView: View {
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .background(AppTheme.actionCoral)
+                    .background(PlayfulPalette.crimson)
                     .clipShape(Capsule())
             } else if property.isHotel {
                 HStack(spacing: 2) {
@@ -190,12 +194,11 @@ struct PropertyCardView: View {
                     Text("HOTEL")
                         .font(.system(size: 9, weight: .black))
                 }
-                .foregroundStyle(AppTheme.strokeBlack)
+                .foregroundStyle(negativeInk)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
-                .background(AppTheme.actionCoral.opacity(0.2))
+                .background(PlayfulPalette.crimson.opacity(0.18))
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(AppTheme.actionCoral, lineWidth: 1))
             } else if property.housesCount > 0 {
                 HStack(spacing: 2) {
                     ForEach(0..<property.housesCount, id: \.self) { _ in
@@ -203,9 +206,10 @@ struct PropertyCardView: View {
                             .font(.system(size: 10))
                     }
                 }
+                .foregroundStyle(positiveInk)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(AppTheme.actionGreen.opacity(0.15))
+                .background(PlayfulPalette.emerald.opacity(0.18))
                 .clipShape(Capsule())
             }
         }
@@ -244,23 +248,23 @@ struct PropertyCardView: View {
             HStack(spacing: 4) {
                 if isCurrentLevel {
                     Circle()
-                        .fill(AppTheme.actionGreen)
+                        .fill(positiveInk)
                         .frame(width: 6, height: 6)
                 }
                 Text(label)
                     .font(.system(size: 11, weight: isCurrentLevel ? .black : (isHighlight ? .bold : .medium), design: .rounded))
-                    .foregroundStyle(isCurrentLevel ? AppTheme.strokeBlack : AppTheme.textSecondary)
+                    .foregroundStyle(isCurrentLevel ? PlayfulPalette.ink : PlayfulPalette.slateText)
             }
             
             Spacer()
             
             Text(amount.asCurrency)
                 .font(.system(size: 11.5, weight: isCurrentLevel ? .black : .bold, design: .monospaced))
-                .foregroundStyle(isCurrentLevel ? AppTheme.actionGreenDark : (isHighlight ? AppTheme.actionCoral : AppTheme.textPrimary))
+                .foregroundStyle(isCurrentLevel ? positiveInk : (isHighlight ? negativeInk : PlayfulPalette.ink))
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 2.5)
-        .background(isCurrentLevel ? AppTheme.actionGreen.opacity(0.14) : Color.clear)
+        .background(isCurrentLevel ? PlayfulPalette.emerald.opacity(0.14) : Color.clear)
         .clipShape(RoundedRectangle(cornerRadius: 6))
     }
     
@@ -271,33 +275,33 @@ struct PropertyCardView: View {
             HStack {
                 Text("Preço do Terreno:")
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Spacer()
                 Text(property.price.asCurrency)
                     .font(.caption.weight(.heavy))
-                    .foregroundStyle(AppTheme.textPrimary)
+                    .foregroundStyle(PlayfulPalette.ink)
             }
             
             if !property.isCompany {
                 HStack {
                     Text("Custo por Casa / Hotel:")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(AppTheme.textSecondary)
+                        .foregroundStyle(PlayfulPalette.slateText)
                     Spacer()
                     Text(property.houseCost.asCurrency)
                         .font(.caption.weight(.heavy))
-                        .foregroundStyle(AppTheme.textPrimary)
+                        .foregroundStyle(PlayfulPalette.ink)
                 }
             }
             
             HStack {
                 Text("Valor de Hipoteca:")
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(PlayfulPalette.slateText)
                 Spacer()
                 Text(property.mortgageValue.asCurrency)
                     .font(.caption.weight(.heavy))
-                    .foregroundStyle(AppTheme.textPrimary)
+                    .foregroundStyle(PlayfulPalette.ink)
             }
         }
     }
@@ -308,17 +312,9 @@ struct PropertyCardView: View {
         Group {
             if !property.isOwned {
                 // Botão de Compra Direta do Banco
-                Tactile3DButton(
-                    faceGradient: AppTheme.actionGreenGradient,
-                    depthColor: AppTheme.actionGreenDark,
-                    cornerRadius: 14,
-                    depth: 4.5,
-                    strokeWidth: 1.8,
-                    highlightColor: Color.white.opacity(0.4),
-                    action: {
-                        showBuyerPicker = true
-                    }
-                ) {
+                Button {
+                    showBuyerPicker = true
+                } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "cart.fill")
                             .font(.system(size: 12, weight: .black))
@@ -329,49 +325,39 @@ struct PropertyCardView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                 }
+                .buttonStyle(Playful3DButtonStyle(kind: .emerald, cornerRadius: 14, depth: 4))
             } else {
                 // Ações para o Dono / Cobrança
                 VStack(spacing: 8) {
                     HStack(spacing: 8) {
-                        // Botão 1: Cobrar Aluguel 💸
-                        Tactile3DButton(
-                            faceGradient: property.isMortgaged
-                                ? LinearGradient(colors: [Color(white: 0.88), Color(white: 0.80)], startPoint: .top, endPoint: .bottom)
-                                : AppTheme.actionCoralGradient,
-                            depthColor: property.isMortgaged ? Color(white: 0.70) : AppTheme.actionCoralDark,
-                            cornerRadius: 12,
-                            depth: 3.5,
-                            strokeWidth: 1.6,
-                            action: {
-                                onOpenRentCalculator?(property)
-                            }
-                        ) {
+                        // Botão 1: Cobrar Aluguel
+                        Button {
+                            onOpenRentCalculator?(property)
+                        } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "dollarsign.circle.fill")
                                     .font(.system(size: 11, weight: .black))
                                 Text("Cobrar")
                                     .font(.system(size: 11.5, weight: .heavy, design: .rounded))
                             }
-                            .foregroundStyle(property.isMortgaged ? Color.gray : Color.white)
+                            .foregroundStyle(property.isMortgaged ? PlayfulPalette.slateText : Color.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
                         }
+                        .buttonStyle(Playful3DButtonStyle(
+                            kind: property.isMortgaged ? .white : .crimson,
+                            cornerRadius: 12,
+                            depth: property.isMortgaged ? 2 : 3.5
+                        ))
                         .disabled(property.isMortgaged)
                         
                         // Botão 2: +Casa / +Hotel
                         if property.canBuildHouse {
-                            Tactile3DButton(
-                                faceGradient: AppTheme.actionYellowGradient,
-                                depthColor: AppTheme.actionYellowDark,
-                                cornerRadius: 12,
-                                depth: 3.5,
-                                strokeWidth: 1.6,
-                                action: {
-                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                        _ = viewModel.buildHouse(propertyId: property.id)
-                                    }
+                            Button {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                    _ = viewModel.buildHouse(propertyId: property.id)
                                 }
-                            ) {
+                            } label: {
                                 HStack(spacing: 3) {
                                     Image(systemName: "hammer.fill")
                                         .font(.system(size: 10, weight: .black))
@@ -382,32 +368,27 @@ struct PropertyCardView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                             }
+                            .buttonStyle(Playful3DButtonStyle(kind: .gold, cornerRadius: 12, depth: 3.5))
                         }
                         
                         // Botão 3: -Casa se houver construções
                         if property.canSellHouse {
-                            Tactile3DButton(
-                                faceColor: Color.white,
-                                depthColor: Color(red: 0.82, green: 0.84, blue: 0.88),
-                                cornerRadius: 12,
-                                depth: 3.5,
-                                strokeWidth: 1.5,
-                                action: {
-                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                        _ = viewModel.sellHouse(propertyId: property.id)
-                                    }
+                            Button {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                    _ = viewModel.sellHouse(propertyId: property.id)
                                 }
-                            ) {
+                            } label: {
                                 HStack(spacing: 2) {
                                     Image(systemName: "minus")
                                         .font(.system(size: 9, weight: .black))
                                     Text("Casa")
                                         .font(.system(size: 10.5, weight: .bold, design: .rounded))
                                 }
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.ink)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                             }
+                            .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 12, depth: 3.5))
                         }
                     }
                     
@@ -415,61 +396,34 @@ struct PropertyCardView: View {
                     HStack(spacing: 8) {
                         // Hipoteca / Resgate
                         if property.isMortgaged {
-                            Button {
+                            secondaryAction(
+                                icon: "checkmark.seal.fill",
+                                title: "Resgatar (\(property.unmortgageCost.asCurrency))",
+                                tint: positiveInk
+                            ) {
                                 withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                                     _ = viewModel.unmortgageProperty(propertyId: property.id)
                                 }
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "checkmark.seal.fill")
-                                        .font(.system(size: 10))
-                                    Text("Resgatar (\(property.unmortgageCost.asCurrency))")
-                                        .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                                }
-                                .foregroundStyle(AppTheme.actionGreenDark)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 5)
-                                .background(AppTheme.actionGreen.opacity(0.12))
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(AppTheme.actionGreenDark.opacity(0.3), lineWidth: 1))
                             }
                         } else if property.canMortgage {
-                            Button {
+                            secondaryAction(
+                                icon: "doc.text.fill",
+                                title: "Hipotecar (+\(property.mortgageValue.asCurrency))",
+                                tint: negativeInk
+                            ) {
                                 withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                                     _ = viewModel.mortgageProperty(propertyId: property.id)
                                 }
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "doc.text.fill")
-                                        .font(.system(size: 10))
-                                    Text("Hipotecar (+\(property.mortgageValue.asCurrency))")
-                                        .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                                }
-                                .foregroundStyle(AppTheme.actionCoral)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 5)
-                                .background(AppTheme.actionCoral.opacity(0.10))
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(AppTheme.actionCoral.opacity(0.3), lineWidth: 1))
                             }
                         }
                         
                         // Transferir para amigo
-                        Button {
+                        secondaryAction(
+                            icon: "arrow.left.arrow.right",
+                            title: "Negociar",
+                            tint: PlayfulPalette.cobaltText
+                        ) {
                             showTransferSheet = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "arrow.left.arrow.right")
-                                    .font(.system(size: 9, weight: .bold))
-                                Text("Negociar")
-                                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                            }
-                            .foregroundStyle(AppTheme.strokeBlack)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 5)
-                            .background(Color.black.opacity(0.05))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(AppTheme.strokeBlack.opacity(0.2), lineWidth: 1))
                         }
                     }
                 }
@@ -477,23 +431,45 @@ struct PropertyCardView: View {
         }
     }
     
+    private func secondaryAction(
+        icon: String,
+        title: String,
+        tint: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 9.5, weight: .bold))
+                Text(title)
+                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
+            }
+            .foregroundStyle(tint)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 999, depth: 2.5))
+    }
+    
     // MARK: - Sheet de Transferência de Imóvel
     
     private var propertyTransferSheet: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground
+                PlayfulStage.properties.gradient
                     .ignoresSafeArea()
                 
                 VStack(spacing: 16) {
-                    Text("Vender \(property.name)")
-                        .font(.headline.weight(.heavy))
-                        .foregroundStyle(Color.white)
+                    PlayfulPosterTitle(text: "NEGOCIAR", size: 26)
                     
                     VStack(alignment: .leading, spacing: 8) {
+                        Text("Vender \(property.name)")
+                            .font(.system(size: 16, weight: .heavy, design: .rounded))
+                            .foregroundStyle(PlayfulPalette.ink)
+                        
                         Text("Selecione o Comprador:")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(PlayfulPalette.slateText)
                         
                         ForEach(otherPlayers) { other in
                             let isSelected = transferBuyerId == other.id
@@ -501,46 +477,43 @@ struct PropertyCardView: View {
                         }
                         
                         Text("Valor Acordado (R$):")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(PlayfulPalette.slateText)
                             .padding(.top, 8)
                         
                         TextField("Valor de venda (opcional)", text: $transferPriceString)
                             .keyboardType(.numberPad)
-                            .font(.body.weight(.bold))
+                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(PlayfulPalette.ink)
                             .padding(10)
-                            .background(Color.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                            .background(PlayfulPalette.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(PlayfulPalette.slateBorder, lineWidth: 1)
+                            )
                     }
                     .padding(16)
-                    .background(AppTheme.cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .playful3DSurface(.white, cornerRadius: 20, depth: 4)
                     
                     Spacer()
                     
-                    Tactile3DButton(
-                        faceGradient: AppTheme.actionGreenGradient,
-                        depthColor: AppTheme.actionGreenDark,
-                        cornerRadius: 16,
-                        depth: 4.5,
-                        strokeWidth: 2,
-                        action: {
-                            guard let buyerId = transferBuyerId else { return }
-                            let price = Decimal(string: transferPriceString) ?? 0
-                            viewModel.transferProperty(propertyId: property.id, to: buyerId, price: price)
-                            showTransferSheet = false
-                        }
+                    PlayfulPrimaryCTA(
+                        title: "Confirmar Transferência",
+                        icon: "checkmark.circle.fill",
+                        kind: .emerald,
+                        titleColor: .white,
+                        iconColor: .white,
+                        isEnabled: transferBuyerId != nil
                     ) {
-                        Text("Confirmar Transferência")
-                            .font(.headline.weight(.heavy))
-                            .foregroundStyle(Color.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
+                        guard let buyerId = transferBuyerId else { return }
+                        let price = Decimal(string: transferPriceString) ?? 0
+                        viewModel.transferProperty(propertyId: property.id, to: buyerId, price: price)
+                        showTransferSheet = false
                     }
-                    .disabled(transferBuyerId == nil)
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 18)
             }
             .navigationTitle("Negociação de Imóvel")
             .navigationBarTitleDisplayMode(.inline)
@@ -549,7 +522,7 @@ struct PropertyCardView: View {
                     Button("Fechar") {
                         showTransferSheet = false
                     }
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
             .onAppear {
@@ -567,27 +540,34 @@ struct PropertyCardView: View {
         } label: {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(other.color.color)
+                    .fill(other.color.color.gradient)
                     .frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                 
                 Text(other.name)
-                    .font(.subheadline.weight(.heavy))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.ink)
                 
                 Spacer()
                 
                 Text("Saldo: \(other.balance.asCurrency)")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText)
             }
             .padding(10)
-            .background(isSelected ? AppTheme.actionYellow.opacity(0.3) : Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .background(isSelected ? PlayfulPalette.gold.opacity(0.25) : PlayfulPalette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(isSelected ? AppTheme.actionYellow : AppTheme.strokeBlack.opacity(0.15), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isSelected ? PlayfulPalette.goldDeep : PlayfulPalette.slateBorder, lineWidth: isSelected ? 1.5 : 1)
             )
         }
         .buttonStyle(.plain)
     }
+}
+
+#Preview {
+    let vm = GameViewModel()
+    let property = Property.defaultProperties()[0]
+    return PropertyCardView(viewModel: vm, property: property)
 }

@@ -8,10 +8,23 @@
 import SwiftUI
 import Charts
 
-/// Visão analítica lúdica com Gráficos Swift Charts, Gráfico de Barras com Peões do Jogo,
-/// Badges Geométricos (Hexágono, Engrenagem, Círculo) e Métricas de Partida inspirados na tela de detalhes da imagem de referência.
+/// Visão analítica lúdica do redesign Stitch com Gráficos Swift Charts,
+/// barras com peões de tabuleiro, badges geométricos e métricas adaptativas a claro/escuro.
 struct GameChartsView: View {
     let viewModel: GameViewModel
+
+    private var goldInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.goldDeep, dark: PlayfulPalette.gold)
+    }
+
+    private var coralInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.crimsonDeep,
+                                dark: Color(red: 1.0, green: 0.46, blue: 0.50))
+    }
+
+    private var emeraldInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.emerald, dark: PlayfulPalette.limeAccent)
+    }
     
     private var historyPoints: [BalanceHistoryPoint] {
         viewModel.calculateBalanceHistory()
@@ -31,10 +44,10 @@ struct GameChartsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                // MARK: - 1. Badges Geométricos Lúdicos (Screen 3)
+                // MARK: - 1. Badges Geométricos Lúdicos
                 geometricBadgesRow
                 
-                // MARK: - 2. Gráfico de Barras Lúdico com Peões de Tabuleiro (Screen 3)
+                // MARK: - 2. Gráfico de Barras Lúdico com Peões do Jogo
                 playfulBarChartCard
                 
                 // MARK: - 3. Gráfico de Linha: Evolução Patrimonial
@@ -47,7 +60,6 @@ struct GameChartsView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .background(AppTheme.canvasBackground.opacity(0.12))
     }
     
     // MARK: - 1. Badges Geométricos Lúdicos
@@ -60,7 +72,7 @@ struct GameChartsView: View {
                 value: viewModel.richestPlayer?.name ?? "Ninguém",
                 subvalue: viewModel.richestPlayer?.balance.asCurrency ?? "R$ 0",
                 shape: .hexagon,
-                accentColor: AppTheme.gameYellow
+                accentColor: goldInk
             )
             
             // Badge 2: Magnata Imobiliário (Patrimônio Líquido Real)
@@ -70,7 +82,7 @@ struct GameChartsView: View {
                 value: tycoon?.name ?? "Ninguém",
                 subvalue: tycoon != nil ? "Patr: \(viewModel.calculateNetWorth(for: tycoon!).asCurrency)" : "R$ 0",
                 shape: .building,
-                accentColor: AppTheme.actionBlue
+                accentColor: PlayfulPalette.cobaltText
             )
             
             // Badge 3: Engrenagem / Starburst (Total em Jogo)
@@ -79,7 +91,7 @@ struct GameChartsView: View {
                 value: viewModel.totalMoneyInCirculation.asCurrency,
                 subvalue: "\(viewModel.activePlayers.count) amigos ativos",
                 shape: .gear,
-                accentColor: AppTheme.gameCoral
+                accentColor: coralInk
             )
             
             // Badge 4: Círculo (Média da Mesa)
@@ -88,7 +100,7 @@ struct GameChartsView: View {
                 value: viewModel.averageBalancePerPlayer.asCurrency,
                 subvalue: "Tempo: \(viewModel.formattedElapsedTime)",
                 shape: .circle,
-                accentColor: AppTheme.gameGreen
+                accentColor: emeraldInk
             )
         }
     }
@@ -108,13 +120,13 @@ struct GameChartsView: View {
                 case .hexagon:
                     Image(systemName: "hexagon.fill")
                         .font(.system(size: 38))
-                        .foregroundStyle(accentColor.opacity(0.2))
+                        .foregroundStyle(accentColor.opacity(0.22))
                     Image(systemName: "crown.fill")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(accentColor)
                 case .building:
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(accentColor.opacity(0.2))
+                        .fill(accentColor.opacity(0.22))
                         .frame(width: 38, height: 38)
                     Image(systemName: "building.2.fill")
                         .font(.system(size: 15, weight: .bold))
@@ -122,13 +134,13 @@ struct GameChartsView: View {
                 case .gear:
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 38))
-                        .foregroundStyle(accentColor.opacity(0.2))
+                        .foregroundStyle(accentColor.opacity(0.22))
                     Image(systemName: "banknote.fill")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(accentColor)
                 case .circle:
                     Circle()
-                        .fill(accentColor.opacity(0.2))
+                        .fill(accentColor.opacity(0.22))
                         .frame(width: 38, height: 38)
                     Image(systemName: "chart.bar.fill")
                         .font(.system(size: 14, weight: .bold))
@@ -139,34 +151,28 @@ struct GameChartsView: View {
             
             Text(title)
                 .font(.system(size: 9, weight: .black, design: .rounded))
-                .foregroundStyle(AppTheme.textSecondary)
+                .foregroundStyle(PlayfulPalette.slateText)
                 .tracking(0.5)
                 .lineLimit(1)
             
             Text(value)
                 .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .foregroundStyle(AppTheme.textPrimary)
+                .foregroundStyle(PlayfulPalette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             
             Text(subvalue)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(AppTheme.textSecondary)
+                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .foregroundStyle(PlayfulPalette.slateText)
                 .lineLimit(1)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(AppTheme.strokeBlack.opacity(0.12), lineWidth: 1.5)
-        )
-        .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
+        .playful3DSurface(.white, cornerRadius: 20, depth: 3.5)
     }
     
-    // MARK: - 2. Gráfico de Barras Lúdico com Peões de Tabuleiro (Screen 3)
+    // MARK: - 2. Gráfico de Barras Lúdico com Peões de Tabuleiro
     
     private var playfulBarChartCard: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -174,37 +180,33 @@ struct GameChartsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("COMPARATIVO DE SALDOS")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.gameYellow)
+                        .foregroundStyle(goldInk)
                         .tracking(1)
                     
                     Text("Ranking Financeiro da Mesa")
-                        .font(.headline.weight(.heavy))
-                        .foregroundStyle(AppTheme.textPrimary)
+                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PlayfulPalette.ink)
                 }
                 
                 Spacer()
                 
-                // Ícone lúdico de dado/jogo
+                // Pílula lúdica de dado/jogo
                 HStack(spacing: 4) {
                     Image(systemName: "die.face.5.fill")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 12, weight: .bold))
                     Text("Mesa")
-                        .font(.caption2.weight(.bold))
+                        .font(.system(size: 11, weight: .black, design: .rounded))
                 }
-                .foregroundStyle(AppTheme.strokeBlack)
+                .foregroundStyle(PlayfulPalette.yellowAccent)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(AppTheme.gameYellow)
-                .clipShape(Capsule())
-                .overlay(
-                    Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2)
-                )
+                .playful3DSurface(.dark, cornerRadius: 999, depth: 2.5)
             }
             
             if viewModel.players.isEmpty {
                 Text("Nenhum jogador cadastrado.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .padding(.vertical, 30)
                     .frame(maxWidth: .infinity, alignment: .center)
             } else {
@@ -221,24 +223,22 @@ struct GameChartsView: View {
                             // Saldo formatado acima do peão
                             Text(player.balance.asCurrency)
                                 .font(.system(size: 10, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.textPrimary)
+                                .foregroundStyle(PlayfulPalette.ink)
+                                .monospacedDigit()
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                             
-                            // Peão Lúdico de Tabuleiro no topo da barra (Screen 3)
+                            // Peão Lúdico de Tabuleiro no topo da barra
                             ZStack {
                                 Circle()
                                     .fill(player.color.color)
-                                    .frame(width: 32, height: 32)
-                                    .overlay(
-                                        Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5)
-                                    )
-                                    .shadow(color: player.color.color.opacity(0.3), radius: 3, x: 0, y: 2)
-                                
                                 Image(systemName: tokenIcon)
                                     .font(.system(size: 14, weight: .bold))
                                     .foregroundStyle(.white)
                             }
+                            .frame(width: 32, height: 32)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2.5))
+                            .playful3DSurface(.white, cornerRadius: 16, depth: 2.5)
                             
                             // Barra Vertical Arredondada
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -255,14 +255,14 @@ struct GameChartsView: View {
                                 .frame(height: barHeight)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(AppTheme.strokeBlack, lineWidth: 1.5)
+                                        .strokeBorder(Color.white.opacity(0.4), lineWidth: 1)
                                 )
-                                .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
+                                .shadow(color: Color.black.opacity(0.10), radius: 4, x: 0, y: 2)
                             
                             // Nome do Jogador
                             Text(player.name)
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundStyle(AppTheme.textPrimary)
+                                .foregroundStyle(PlayfulPalette.ink)
                                 .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)
@@ -273,13 +273,7 @@ struct GameChartsView: View {
             }
         }
         .padding(18)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(AppTheme.strokeBlack.opacity(0.12), lineWidth: 1.5)
-        )
-        .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 3)
+        .playful3DSurface(.white, cornerRadius: 22, depth: 4)
     }
     
     private func boardGameTokenIcon(for index: Int) -> String {
@@ -301,25 +295,25 @@ struct GameChartsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("CURVA DE PATRIMÔNIO")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.gameCoral)
+                        .foregroundStyle(coralInk)
                         .tracking(1)
                     
                     Text("Evolução Rodada a Rodada")
-                        .font(.headline.weight(.heavy))
-                        .foregroundStyle(AppTheme.textPrimary)
+                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PlayfulPalette.ink)
                 }
                 
                 Spacer()
                 
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(AppTheme.gameCoral)
+                    .foregroundStyle(coralInk)
             }
             
             if historyPoints.isEmpty || viewModel.players.isEmpty {
                 Text("Inicie a partida para visualizar a evolução.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .padding(.vertical, 30)
                     .frame(maxWidth: .infinity, alignment: .center)
             } else {
@@ -343,15 +337,21 @@ struct GameChartsView: View {
                     domain: viewModel.players.map { $0.name },
                     range: viewModel.players.map { $0.color.color }
                 )
+                .chartPlotStyle { plot in
+                    plot.background(
+                        PlayfulPalette.adaptive(light: PlayfulPalette.surface.opacity(0.6),
+                                                dark: PlayfulPalette.inkDeep.opacity(0.32))
+                    )
+                }
                 .chartYAxis {
                     AxisMarks(position: .leading) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [4]))
-                            .foregroundStyle(AppTheme.borderSubtle)
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.8, dash: [4]))
+                            .foregroundStyle(PlayfulPalette.slateBorder)
                         AxisValueLabel {
                             if let doubleVal = value.as(Double.self) {
                                 Text("R$\(Int(doubleVal))")
                                     .font(.system(size: 9, weight: .bold, design: .rounded))
-                                    .foregroundStyle(AppTheme.textSecondary)
+                                    .foregroundStyle(PlayfulPalette.slateText)
                             }
                         }
                     }
@@ -362,7 +362,7 @@ struct GameChartsView: View {
                             if let str = value.as(String.self) {
                                 Text(str)
                                     .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(AppTheme.textSecondary)
+                                    .foregroundStyle(PlayfulPalette.slateText)
                             }
                         }
                     }
@@ -372,13 +372,7 @@ struct GameChartsView: View {
             }
         }
         .padding(18)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(AppTheme.strokeBlack.opacity(0.12), lineWidth: 1.5)
-        )
-        .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 3)
+        .playful3DSurface(.white, cornerRadius: 22, depth: 4)
     }
     
     // MARK: - 4. Gráfico de Pizza / Rosca de Distribuição de Riqueza
@@ -389,25 +383,25 @@ struct GameChartsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("DISTRIBUIÇÃO DE RIQUEZA")
                         .font(.system(size: 10, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.gameGreen)
+                        .foregroundStyle(emeraldInk)
                         .tracking(1)
                     
                     Text("Participação no Dinheiro Total")
-                        .font(.headline.weight(.heavy))
-                        .foregroundStyle(AppTheme.textPrimary)
+                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .foregroundStyle(PlayfulPalette.ink)
                 }
                 
                 Spacer()
                 
                 Image(systemName: "chart.pie.fill")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(AppTheme.gameGreen)
+                    .foregroundStyle(emeraldInk)
             }
             
             if viewModel.totalMoneyInCirculation <= 0 || viewModel.players.isEmpty {
                 Text("Sem saldo em circulação para gerar a pizza.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.slateText)
                     .padding(.vertical, 30)
                     .frame(maxWidth: .infinity, alignment: .center)
             } else {
@@ -427,10 +421,10 @@ struct GameChartsView: View {
                         VStack(spacing: 1) {
                             Text("TOTAL")
                                 .font(.system(size: 8, weight: .black, design: .rounded))
-                                .foregroundStyle(AppTheme.textSecondary)
+                                .foregroundStyle(PlayfulPalette.slateText)
                             Text(viewModel.totalMoneyInCirculation.asCurrency)
                                 .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.textPrimary)
+                                .foregroundStyle(PlayfulPalette.ink)
                                 .minimumScaleFactor(0.6)
                                 .lineLimit(1)
                         }
@@ -447,20 +441,18 @@ struct GameChartsView: View {
                                 Circle()
                                     .fill(player.color.color)
                                     .frame(width: 10, height: 10)
-                                    .overlay(
-                                        Circle().stroke(AppTheme.strokeBlack, lineWidth: 1)
-                                    )
+                                    .overlay(Circle().stroke(Color.white, lineWidth: 1.2))
                                 
                                 Text(player.name)
                                     .font(.caption.weight(.bold))
-                                    .foregroundStyle(AppTheme.textPrimary)
+                                    .foregroundStyle(PlayfulPalette.ink)
                                     .lineLimit(1)
                                 
                                 Spacer()
                                 
                                 Text(String(format: "%.1f%%", percentage))
                                     .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(AppTheme.textPrimary)
+                                    .foregroundStyle(PlayfulPalette.ink)
                             }
                         }
                     }
@@ -469,13 +461,7 @@ struct GameChartsView: View {
             }
         }
         .padding(18)
-        .background(AppTheme.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(AppTheme.strokeBlack.opacity(0.12), lineWidth: 1.5)
-        )
-        .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 3)
+        .playful3DSurface(.white, cornerRadius: 22, depth: 4)
     }
 }
 
@@ -487,8 +473,8 @@ struct GameChartsView: View {
         Player(name: "Lucas", balance: 1400, color: .orange)
     ]
     vm.elapsedTime = 2540
-    return GameChartsView(viewModel: vm)
-        .padding()
-        .background(AppTheme.canvasBackground)
+    return ZStack {
+        PlayfulStage.transactions.gradient.ignoresSafeArea()
+        GameChartsView(viewModel: vm)
+    }
 }
-

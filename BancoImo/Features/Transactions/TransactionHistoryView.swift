@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-/// Tela de extrato completo, estatísticas em tempo real e gráficos analíticos com suporte a Desfazer.
+/// Tela de extrato completo, estatísticas em tempo real e gráficos analíticos no redesign Stitch,
+/// com filtros em pílulas 3D, pôster adaptativo e suporte a Desfazer.
 struct TransactionHistoryView: View {
     let viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
@@ -22,22 +23,14 @@ struct TransactionHistoryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground
+                PlayfulStage.transactions.gradient
                     .ignoresSafeArea()
                 
                 VStack(spacing: 12) {
-                    // MARK: - Segmented Control: Extrato vs. Gráficos
-                    Picker("Visualização", selection: $selectedTab) {
-                        Label("Extrato", systemImage: "list.clipboard").tag(0)
-                        Label("Estatísticas & Gráficos", systemImage: "chart.line.uptrend.xyaxis").tag(1)
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .onChange(of: selectedTab) { _, _ in
-                        HapticManager.selection()
-                        SoundManager.play(.buttonTap)
-                    }
+                    PlayfulPosterTitle(text: selectedTab == 0 ? "EXTRATO" : "ESTATÍSTICAS", size: 36)
+
+                    // MARK: - Seletor de visualização em pílulas 3D
+                    viewModeSelector
                     
                     if selectedTab == 0 {
                         // MARK: - Aba 1: Extrato com Filtros
@@ -64,6 +57,10 @@ struct TransactionHistoryView: View {
                         GameChartsView(viewModel: viewModel)
                     }
                 }
+                .onChange(of: selectedTab) { _, _ in
+                    HapticManager.selection()
+                    SoundManager.play(.buttonTap)
+                }
             }
             .navigationTitle(selectedTab == 0 ? "Extrato da Mesa" : "Estatísticas da Partida")
             .navigationBarTitleDisplayMode(.inline)
@@ -79,7 +76,7 @@ struct TransactionHistoryView: View {
                                 Text("Desfazer")
                             }
                             .font(.subheadline.weight(.bold))
-                            .foregroundStyle(AppTheme.textPrimary)
+                            .foregroundStyle(PlayfulPalette.ink)
                         }
                     }
                 }
@@ -90,7 +87,7 @@ struct TransactionHistoryView: View {
                         dismiss()
                     }
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(AppTheme.textPrimary)
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
         }
@@ -98,13 +95,40 @@ struct TransactionHistoryView: View {
     
     // MARK: - Subviews
     
+    private var viewModeSelector: some View {
+        HStack(spacing: 8) {
+            ForEach([0, 1], id: \.self) { tab in
+                Button {
+                    selectedTab = tab
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: tab == 0 ? "list.clipboard" : "chart.line.uptrend.xyaxis")
+                            .font(.system(size: 13, weight: .bold))
+                        Text(tab == 0 ? "Extrato" : "Estatísticas & Gráficos")
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    }
+                    .foregroundStyle(selectedTab == tab ? .white : PlayfulPalette.slateText)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                }
+                .buttonStyle(Playful3DButtonStyle(
+                    kind: selectedTab == tab ? .dark : .white,
+                    cornerRadius: 999,
+                    depth: selectedTab == tab ? 3 : 2.5
+                ))
+                .accessibilityLabel(tab == 0 ? "Extrato" : "Estatísticas e Gráficos")
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+    
     private var playerFilterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 // Chip "Todos"
                 filterChip(
                     title: "Todos (\(viewModel.transactions.count))",
-                    color: AppTheme.limeAccent,
+                    color: PlayfulPalette.limeAccent,
                     isSelected: selectedPlayerIdFilter == nil
                 ) {
                     HapticManager.selection()
@@ -135,46 +159,50 @@ struct TransactionHistoryView: View {
             HStack(spacing: 6) {
                 Circle()
                     .fill(color.gradient)
-                    .frame(width: 9, height: 9)
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1))
+                    .frame(width: 10, height: 10)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.4))
                 
                 Text(title)
-                    .font(.caption.weight(.heavy))
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
             }
+            .foregroundStyle(isSelected ? .white : PlayfulPalette.ink)
             .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(isSelected ? AppTheme.actionYellow : AppTheme.cardBackground)
-            .foregroundStyle(AppTheme.strokeBlack)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .stroke(AppTheme.strokeBlack, lineWidth: isSelected ? 1.8 : 1.2)
-            )
-            .shadow(color: Color.black.opacity(isSelected ? 0.12 : 0.04), radius: 3, x: 0, y: 1.5)
+            .padding(.vertical, 8)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Playful3DButtonStyle(
+            kind: isSelected ? .emerald : .white,
+            cornerRadius: 999,
+            depth: 3
+        ))
+        .accessibilityLabel(title)
     }
     
     private var emptyStateView: some View {
         VStack(spacing: 12) {
-            Spacer()
-            
-            Image(systemName: "list.clipboard")
-                .font(.system(size: 48))
-                .foregroundStyle(AppTheme.textSecondary.opacity(0.5))
-            
+            ZStack {
+                Circle().fill(PlayfulPalette.gold.opacity(0.28))
+                Image(systemName: "list.clipboard")
+                    .font(.system(size: 34, weight: .bold))
+                    .foregroundStyle(PlayfulPalette.cobaltText)
+            }
+            .frame(width: 74, height: 74)
+            .overlay(Circle().stroke(Color.white, lineWidth: 3))
+            .playful3DSurface(.white, cornerRadius: 37, depth: 4)
+
             Text("Nenhuma movimentação registrada")
-                .font(.headline)
-                .foregroundStyle(AppTheme.textPrimary)
+                .font(.system(size: 16, weight: .heavy, design: .rounded))
+                .foregroundStyle(PlayfulPalette.ink)
             
             Text("As transações do banco e entre amigos aparecerão aqui automaticamente.")
-                .font(.caption)
-                .foregroundStyle(AppTheme.textSecondary)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(PlayfulPalette.slateText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            
-            Spacer()
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 36)
+        .padding(.horizontal, 16)
+        .playful3DSurface(.white, cornerRadius: 24, depth: 4)
     }
 }
 

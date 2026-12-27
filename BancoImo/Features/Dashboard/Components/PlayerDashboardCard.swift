@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Linha limpa e compacta do jogador no placar da mesa.
+/// Linha limpa e compacta do jogador no placar da mesa, em pílula 3D adaptativa.
 /// Tocar no jogador seleciona-o como o jogador da vez.
 struct PlayerDashboardCard: View {
     let player: Player
@@ -33,6 +33,10 @@ struct PlayerDashboardCard: View {
         return total
     }
     
+    private var alertCrimson: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.crimson, dark: Color(red: 1.0, green: 0.42, blue: 0.46))
+    }
+    
     var body: some View {
         Button(action: {
             SoundManager.play(.buttonTap)
@@ -46,63 +50,64 @@ struct PlayerDashboardCard: View {
                         if rank == 1 {
                             Image(systemName: "crown.fill")
                                 .font(.system(size: 10))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.inkDeep)
                         }
                         Text("\(rank)º")
                             .font(.system(size: 11.5, weight: .black, design: .rounded))
-                            .foregroundStyle(rank == 1 ? AppTheme.strokeBlack : AppTheme.textSecondary)
+                            .foregroundStyle(rank == 1 ? PlayfulPalette.inkDeep : PlayfulPalette.slateText)
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .background(rank == 1 ? AppTheme.actionYellow : Color.black.opacity(0.05))
+                    .background(
+                        rank == 1
+                            ? PlayfulPalette.gold
+                            : PlayfulPalette.adaptive(
+                                light: Color(red: 0.94, green: 0.96, blue: 0.99),
+                                dark: Color(red: 0.16, green: 0.21, blue: 0.31)
+                            )
+                    )
                     .clipShape(Capsule())
                     .overlay(
-                        Capsule().stroke(AppTheme.strokeBlack, lineWidth: rank == 1 ? 1.4 : 0.8)
+                        Capsule().strokeBorder(PlayfulPalette.slateBorder.opacity(0.7), lineWidth: 0.8)
                     )
                 }
                 
                 // Avatar Token do Jogador
-                ZStack {
-                    Circle()
-                        .fill(player.isBankrupt ? Color.gray.gradient : player.color.color.gradient)
-                        .frame(width: 32, height: 32)
-                        .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.5))
-                    
-                    Text(String(player.name.prefix(1)).uppercased())
-                        .font(.system(size: 14, weight: .black, design: .rounded))
-                        .foregroundStyle(.white)
-                }
+                PlayfulMedallion(
+                    initial: String(player.name.prefix(1)).uppercased(),
+                    color: player.isBankrupt ? Color.gray : player.color.color,
+                    size: 32
+                )
                 
                 // Nome e Imóveis
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
                         Text(player.name)
                             .font(.system(size: 14.5, weight: .black, design: .rounded))
-                            .foregroundStyle(player.isBankrupt ? .secondary : AppTheme.textPrimary)
-                            .strikethrough(player.isBankrupt, color: .red)
+                            .foregroundStyle(player.isBankrupt ? PlayfulPalette.slateText : PlayfulPalette.ink)
+                            .strikethrough(player.isBankrupt, color: alertCrimson)
                             .lineLimit(1)
                         
                         if isSelected && !player.isBankrupt {
                             Text("VEZ")
                                 .font(.system(size: 8, weight: .black))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.inkDeep)
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 1.5)
-                                .background(AppTheme.actionYellow)
+                                .background(PlayfulPalette.gold)
                                 .clipShape(Capsule())
-                                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 0.8))
                         }
                     }
                     
                     if !playerProperties.isEmpty && !player.isBankrupt {
                         Text("\(playerProperties.count) imóveis • Patr: \(netWorth.asCurrency)")
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .foregroundStyle(PlayfulPalette.slateText)
                             .lineLimit(1)
                     } else if player.isBankrupt {
                         Text("FALIDO")
                             .font(.system(size: 9.5, weight: .black))
-                            .foregroundStyle(AppTheme.actionCoral)
+                            .foregroundStyle(alertCrimson)
                     }
                 }
                 
@@ -113,21 +118,23 @@ struct PlayerDashboardCard: View {
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .foregroundStyle(
                         player.isBankrupt
-                        ? Color.secondary
-                        : (player.balance >= 0 ? AppTheme.textPrimary : Color.red)
+                            ? PlayfulPalette.slateText
+                            : (player.balance >= 0 ? PlayfulPalette.ink : alertCrimson)
                     )
                     .monospacedDigit()
                     .lineLimit(1)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(isSelected ? Color.white : Color.white.opacity(0.85))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .playful3DSurface(.white, cornerRadius: 18, depth: isSelected ? 3.5 : 2)
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(isSelected ? AppTheme.actionYellowDark : AppTheme.strokeBlack.opacity(0.15), lineWidth: isSelected ? 2.0 : 1.0)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(PlayfulPalette.gold.opacity(isSelected ? 0.16 : 0))
             )
-            .shadow(color: Color.black.opacity(isSelected ? 0.08 : 0.02), radius: 3, y: 1.5)
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(isSelected ? PlayfulPalette.goldDeep.opacity(0.55) : .clear, lineWidth: 1.6)
+            )
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -159,5 +166,21 @@ struct PlayerDashboardCard: View {
                 }
             }
         }
+    }
+}
+
+#Preview {
+    ZStack {
+        PlayfulStage.mesa.gradient.ignoresSafeArea()
+        PlayerDashboardCard(
+            player: Player(name: "Kauã Vinícius", balance: 3200, color: .blue),
+            rank: 1,
+            isSelected: true,
+            onSelect: {},
+            onQuickAddSalary: {},
+            onOpenActions: {},
+            onToggleBankruptcy: {}
+        )
+        .padding()
     }
 }

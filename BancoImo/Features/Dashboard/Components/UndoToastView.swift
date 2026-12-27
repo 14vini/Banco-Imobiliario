@@ -16,19 +16,19 @@ struct UndoToastView: View {
         HStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(AppTheme.actionYellowGradient)
+                    .fill(PlayfulPalette.gold)
                     .frame(width: 32, height: 32)
-                    .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.6), lineWidth: 1.5))
                 
                 Image(systemName: "arrow.uturn.backward")
                     .font(.system(size: 14, weight: .black))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.inkDeep)
             }
             
             VStack(alignment: .leading, spacing: 2) {
                 Text("AÇÃO DESFEITA")
                     .font(.system(size: 10, weight: .black, design: .rounded))
-                    .foregroundStyle(AppTheme.actionYellow)
+                    .foregroundStyle(PlayfulPalette.yellowAccent)
                     .tracking(0.5)
                 
                 Text(message)
@@ -42,30 +42,18 @@ struct UndoToastView: View {
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 24, height: 24)
-                    .background(Color.white.opacity(0.12))
+                    .background(Color.white.opacity(0.14))
                     .clipShape(Circle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Fechar aviso")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color(red: 0.12, green: 0.14, blue: 0.20), Color(red: 0.08, green: 0.09, blue: 0.14)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(AppTheme.strokeBlack, lineWidth: 2.0)
-                )
-                .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
-        )
         .padding(.horizontal, 24)
+        .playful3DSurface(.dark, cornerRadius: 22, depth: 4)
         .transition(.asymmetric(
             insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.95)),
             removal: .move(edge: .top).combined(with: .opacity)
@@ -75,7 +63,7 @@ struct UndoToastView: View {
 
 #Preview {
     ZStack {
-        Color.black.ignoresSafeArea()
+        PlayfulStage.splash.gradient.ignoresSafeArea()
         UndoToastView(
             message: "Passou pelo Início (+R$ 2.000)",
             onDismiss: {}

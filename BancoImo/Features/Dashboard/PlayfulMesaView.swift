@@ -366,7 +366,7 @@ struct PlayfulMesaView: View {
                                 .padding(.vertical, 7)
                         }
                         .buttonStyle(.plain)
-                        .background(payMode == mode ? PlayfulPalette.ink : Color.clear)
+                        .background(payMode == mode ? PlayfulPalette.darkSurface : Color.clear)
                         .clipShape(Capsule())
                     }
                 }

@@ -21,59 +21,62 @@ struct QRCodeScannerView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppTheme.canvasBackground
+                PlayfulStage.utility.gradient
                     .ignoresSafeArea()
                 
-                VStack(spacing: 20) {
+                VStack(spacing: 18) {
                     // MARK: 1. Topo & Instrução
                     VStack(spacing: 6) {
-                        Text("Conectar à Mesa")
-                            .font(.system(size: 24, weight: .heavy, design: .rounded))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                        PlayfulPosterTitle(text: "CONECTAR À MESA", size: 30, ink: PlayfulPalette.ink)
                         
                         Text("Aponte para o QR Code no iPad central ou selecione uma mesa abaixo")
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .foregroundStyle(PlayfulPalette.slateText)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 8)
                     
                     // MARK: 2. Viewfinder do Scanner de Câmera
                     ZStack {
                         // Câmera / Fallback de Simulador
                         #if targetEnvironment(simulator)
                         simulatorCameraPlaceholder
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         #else
                         if isCameraAuthorized {
                             CameraScannerRepresentable { scannedCode in
                                 handleScannedCode(scannedCode)
                             }
-                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         } else {
                             cameraPermissionPlaceholder
+                                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         #endif
                         
-                        // Moldura Neo-Brutalist & Retículos de Foco
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .stroke(AppTheme.strokeBlack, lineWidth: 3.5)
+                        // Moldura colorida & Retículos de Foco
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(PlayfulPalette.limeAccent, lineWidth: 3)
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(Color.white.opacity(0.6), lineWidth: 1)
+                            .padding(3)
                         
                         // Barra Laser Animada de Varredura
                         Rectangle()
                             .fill(
                                 LinearGradient(
                                     colors: [
-                                        AppTheme.actionYellow.opacity(0),
-                                        AppTheme.actionYellow,
-                                        AppTheme.actionYellow.opacity(0)
+                                        PlayfulPalette.yellowAccent.opacity(0),
+                                        PlayfulPalette.yellowAccent,
+                                        PlayfulPalette.yellowAccent.opacity(0)
                                     ],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 )
                             )
                             .frame(height: 3)
-                            .shadow(color: AppTheme.actionYellow, radius: 4)
+                            .shadow(color: PlayfulPalette.yellowAccent, radius: 5)
                             .offset(y: scanLaserOffset)
                             .onAppear {
                                 withAnimation(
@@ -85,11 +88,8 @@ struct QRCodeScannerView: View {
                             }
                     }
                     .frame(width: 250, height: 250)
-                    .background(
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(AppTheme.strokeBlack)
-                            .offset(x: 4, y: 5)
-                    )
+                    .padding(5)
+                    .playful3DSurface(.white, cornerRadius: 28, depth: 5)
                     
                     // MARK: 3. Entrada Manual de PIN
                     HStack(spacing: 10) {
@@ -97,14 +97,11 @@ struct QRCodeScannerView: View {
                             .font(.system(size: 14, weight: .bold, design: .monospaced))
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
+                            .foregroundStyle(PlayfulPalette.ink)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
-                            .background(Color.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-                            )
+                            .frame(maxWidth: .infinity)
+                            .playful3DSurface(.white, cornerRadius: 16, depth: 3)
                         
                         Button {
                             guard !manualPinInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -117,16 +114,11 @@ struct QRCodeScannerView: View {
                         } label: {
                             Text("Entrar")
                                 .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.inkDeep)
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 12)
-                                .background(AppTheme.actionYellow)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .stroke(AppTheme.strokeBlack, lineWidth: 1.8)
-                                )
                         }
+                        .buttonStyle(Playful3DButtonStyle(kind: .gold, cornerRadius: 16, depth: 3.5))
                     }
                     .padding(.horizontal, 24)
                     
@@ -134,11 +126,12 @@ struct QRCodeScannerView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(AppTheme.actionGreen)
+                                .fill(PlayfulPalette.emerald)
                                 .frame(width: 8, height: 8)
+                                .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                             Text("MESAS PRÓXIMAS (WI-FI / BLUETOOTH)")
                                 .font(.system(size: 10, weight: .black, design: .rounded))
-                                .foregroundStyle(AppTheme.strokeBlack.opacity(0.8))
+                                .foregroundStyle(PlayfulPalette.ink)
                                 .tracking(0.8)
                         }
                         
@@ -147,17 +140,15 @@ struct QRCodeScannerView: View {
                                 Spacer()
                                 VStack(spacing: 4) {
                                     ProgressView()
-                                        .tint(AppTheme.strokeBlack)
+                                        .tint(PlayfulPalette.cobalt)
                                     Text("Buscando mesas na rede local...")
                                         .font(.system(size: 11, weight: .bold))
-                                        .foregroundStyle(AppTheme.textSecondary)
+                                        .foregroundStyle(PlayfulPalette.slateText)
                                 }
                                 .padding(.vertical, 12)
                                 Spacer()
                             }
-                            .background(Color.white.opacity(0.6))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack.opacity(0.2), lineWidth: 1))
+                            .playful3DSurface(.white, cornerRadius: 16, depth: 3)
                         } else {
                             ScrollView {
                                 VStack(spacing: 8) {
@@ -172,10 +163,10 @@ struct QRCodeScannerView: View {
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(host.hostName)
                                                         .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                                        .foregroundStyle(AppTheme.strokeBlack)
+                                                        .foregroundStyle(PlayfulPalette.ink)
                                                     Text("Sala: \(host.sessionId)")
                                                         .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                                                        .foregroundStyle(AppTheme.textSecondary)
+                                                        .foregroundStyle(PlayfulPalette.slateText)
                                                 }
                                                 Spacer()
                                                 
@@ -185,22 +176,27 @@ struct QRCodeScannerView: View {
                                                     Image(systemName: "chevron.right")
                                                         .font(.system(size: 10, weight: .bold))
                                                 }
-                                                .foregroundStyle(AppTheme.strokeBlack)
-                                                .padding(.horizontal, 10)
-                                                .padding(.vertical, 6)
-                                                .background(AppTheme.actionGreen)
-                                                .clipShape(Capsule())
-                                                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: 1.2))
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 11)
+                                                .padding(.vertical, 7)
+                                                .playful3DSurface(.emerald, cornerRadius: 999, depth: 3)
                                             }
-                                            .padding(12)
-                                            .background(Color.white)
-                                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.strokeBlack, lineWidth: 1.5))
+                                            .padding(6)
                                         }
+                                        .buttonStyle(.plain)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                                .fill(PlayfulPalette.surface)
+                                        )
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                                .stroke(PlayfulPalette.slateBorder, lineWidth: 1)
+                                        )
+                                        .accessibilityLabel("Conectar à mesa \(host.hostName), sala \(host.sessionId)")
                                     }
                                 }
                             }
-                            .frame(maxHeight: 120)
+                            .frame(maxHeight: 140)
                         }
                     }
                     .padding(.horizontal, 24)
@@ -216,7 +212,7 @@ struct QRCodeScannerView: View {
                         onCancel()
                     }
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppTheme.strokeBlack)
+                    .foregroundStyle(PlayfulPalette.ink)
                 }
             }
             .onAppear {
@@ -267,7 +263,7 @@ struct QRCodeScannerView: View {
             VStack(spacing: 8) {
                 Image(systemName: "camera.fill")
                     .font(.system(size: 32))
-                    .foregroundStyle(AppTheme.actionYellow)
+                    .foregroundStyle(PlayfulPalette.gold)
                 Text("Modo Simulador")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.white)
@@ -286,7 +282,7 @@ struct QRCodeScannerView: View {
             VStack(spacing: 8) {
                 Image(systemName: "camera.badge.ellipsis")
                     .font(.system(size: 32))
-                    .foregroundStyle(AppTheme.gameCoral)
+                    .foregroundStyle(PlayfulPalette.crimson)
                 Text("Câmera Bloqueada")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.white)
@@ -382,4 +378,8 @@ class CameraScannerViewController: UIViewController {
         super.viewWillDisappear(animated)
         captureSession?.stopRunning()
     }
+}
+
+#Preview {
+    QRCodeScannerView(onScannedQR: { _ in }, onCancel: {})
 }
