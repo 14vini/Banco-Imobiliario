@@ -13,7 +13,6 @@ struct PlayfulLobbyView: View {
     let onStartSetup: () -> Void
     let onEnterQR: () -> Void
     let onOpenHost: () -> Void
-    let onReset: () -> Void
 
     @State private var pinInput: String = ""
     @State private var toastMessage: String? = nil
@@ -122,10 +121,14 @@ struct PlayfulLobbyView: View {
                         .accessibilityLabel("Código da mesa ou amigo")
 
                     Button {
-                        if hasResumableGame {
+                        let pin = pinInput.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                        if !pin.isEmpty {
+                            MultipeerGameService.shared.startClient(targetSessionId: pin)
+                            showToast("Procurando mesa #\(pin) na rede local")
+                        } else if hasResumableGame {
                             viewModel.resumeGame()
                         } else {
-                            showToast(pinInput.isEmpty ? "Nenhuma partida salva para continuar" : "Mesa \(pinInput.uppercased()) não encontrada na rede local")
+                            showToast("Nenhuma partida salva para continuar")
                         }
                     } label: {
                         HStack(spacing: 5) {
@@ -240,7 +243,7 @@ struct PlayfulLobbyView: View {
         HStack(spacing: 12) {
             HStack(spacing: 6) {
                 dockButton(icon: "house.fill", label: "Início", isActive: true) {
-                    onReset()
+                    showToast("Você já está no início")
                 }
                 dockButton(icon: "qrcode.viewfinder", label: "Escanear QR") {
                     onEnterQR()
@@ -329,7 +332,6 @@ struct PlayfulLobbyView: View {
         viewModel: vm,
         onStartSetup: {},
         onEnterQR: {},
-        onOpenHost: {},
-        onReset: {}
+        onOpenHost: {}
     )
 }

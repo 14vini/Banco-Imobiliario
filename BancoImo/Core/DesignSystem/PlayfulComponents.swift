@@ -14,6 +14,7 @@ struct PlayfulCircleButton: View {
     var kind: Playful3DKind = .white
     var size: CGFloat = 40
     var foreground: Color = PlayfulPalette.ink
+    var isEnabled: Bool = true
     let action: () -> Void
 
     var body: some View {
@@ -27,7 +28,9 @@ struct PlayfulCircleButton: View {
                 .foregroundStyle(foreground)
                 .frame(width: size, height: size)
         }
-        .buttonStyle(Playful3DButtonStyle(kind: kind, cornerRadius: size / 2, depth: 4))
+        .buttonStyle(Playful3DButtonStyle(kind: isEnabled ? kind : .white, cornerRadius: size / 2, depth: isEnabled ? 4 : 2))
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.5)
         .accessibilityLabel(accessibilityLabel)
     }
 }
@@ -151,14 +154,14 @@ struct PlayfulTogglePill: View {
 
             Spacer()
 
-            Toggle("", isOn: $isOn)
+            Toggle(title, isOn: $isOn)
                 .tint(PlayfulPalette.emerald)
                 .labelsHidden()
+                .accessibilityLabel(title)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .playful3DSurface(.white, cornerRadius: 24, depth: 3.5)
-        .accessibilityLabel(title)
     }
 }
 

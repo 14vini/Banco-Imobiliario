@@ -2,6 +2,8 @@
 //  SplashScreenView.swift
 //  BancoImo
 //
+//  Created by iOS Senior Developer.
+//
 
 import SwiftUI
 

@@ -2,6 +2,8 @@
 //  GameViewModelTests.swift
 //  BancoImoTests
 //
+//  Created by Kaua on 26/12/26.
+//
 
 import XCTest
 @testable import BancoImo

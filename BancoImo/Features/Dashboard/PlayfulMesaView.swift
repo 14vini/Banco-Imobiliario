@@ -22,6 +22,8 @@ struct PlayfulMesaView: View {
     @State private var showRankingSheet = false
     @State private var showHostModal = false
     @State private var toastMessage: String? = nil
+    @State private var toastTask: Task<Void, Never>? = nil
+    @State private var pendingFriendAmount: Decimal = 0
 
     private enum PayMode { case bank, friend }
 
@@ -33,7 +35,10 @@ struct PlayfulMesaView: View {
     }
 
     private var rankedPlayers: [Player] {
-        viewModel.players.sorted { $0.balance > $1.balance }
+        viewModel.players.sorted { p1, p2 in
+            if p1.isBankrupt != p2.isBankrupt { return !p1.isBankrupt }
+            return p1.balance > p2.balance
+        }
     }
 
     private var rankOfActivePlayer: Int {
@@ -50,23 +55,41 @@ struct PlayfulMesaView: View {
                 PlayfulStage.mesa.gradient
                     .ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    header
-                    Spacer(minLength: 6)
-                    playerHero
-                    Spacer(minLength: 10)
-                    maquininha
-                    Spacer(minLength: 8)
-                    dock
+                GeometryReader { geo in
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            header
+                            Spacer(minLength: 8)
+                            playerHero
+                            Spacer(minLength: 10)
+                            maquininha
+                            Spacer(minLength: 8)
+                            dock
+                        }
+                        .frame(minHeight: geo.size.height)
+                        .padding(.horizontal, 18)
+                        .padding(.top, 12)
+                        .padding(.bottom, 14)
+                        .frame(maxWidth: 440)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 12)
-                .padding(.bottom, 14)
-                .frame(maxWidth: 440)
 
-                if let toastMessage {
+                if let notif = viewModel.remoteActionNotification {
+                    PlayfulToastPill(message: "\(notif.title) • \(notif.subtitle)")
+                        .padding(.horizontal, 20)
+                        .padding(.top, 64)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(20)
+                } else if let undoMsg = viewModel.undoToastMessage {
+                    UndoToastView(message: undoMsg) {
+                        viewModel.undoToastMessage = nil
+                    }
+                    .padding(.top, 64)
+                    .zIndex(15)
+                } else if let toastMessage {
                     PlayfulToastPill(message: toastMessage)
-                        .padding(.top, 70)
+                        .padding(.top, 64)
                         .transition(.move(edge: .top).combined(with: .opacity))
                         .zIndex(10)
                 }
@@ -77,6 +100,7 @@ struct PlayfulMesaView: View {
                     selectedPlayerId = viewModel.players.first?.id
                 }
             }
+            .onDisappear { toastTask?.cancel() }
             .confirmationDialog(
                 "Encerrar Partida",
                 isPresented: $viewModel.showResetConfirmation,
@@ -101,7 +125,12 @@ struct PlayfulMesaView: View {
                 Text(viewModel.errorMessage ?? "")
             }
             .sheet(item: $activePlayerForTransaction) { player in
-                TransactionModalView(viewModel: viewModel, player: player)
+                TransactionModalView(
+                    viewModel: viewModel,
+                    player: player,
+                    initialTab: payMode == .friend ? 1 : 0,
+                    initialAmount: pendingFriendAmount
+                )
             }
             .sheet(isPresented: $showPropertiesSheet) {
                 PropertyCatalogView(viewModel: viewModel)
@@ -143,7 +172,11 @@ struct PlayfulMesaView: View {
 
             Spacer(minLength: 0)
 
-            PlayfulCircleButton(systemImage: "arrow.uturn.backward", accessibilityLabel: "Desfazer última jogada") {
+            PlayfulCircleButton(
+                systemImage: "arrow.uturn.backward",
+                accessibilityLabel: "Desfazer última jogada",
+                isEnabled: viewModel.canUndo
+            ) {
                 viewModel.undoLastTransaction()
             }
 
@@ -198,6 +231,32 @@ struct PlayfulMesaView: View {
                         color: activePlayer.color.color,
                         size: 72
                     )
+                    .contextMenu {
+                        Button {
+                            viewModel.receiveSalary(for: activePlayer.id)
+                        } label: {
+                            Label("Receber salário +2.000", systemImage: "plus.circle.fill")
+                        }
+                        Button {
+                            activePlayerForTransaction = activePlayer
+                        } label: {
+                            Label("Abrir calculadora do caixa", systemImage: "dollarsign.circle.fill")
+                        }
+                        Divider()
+                        if activePlayer.isBankrupt {
+                            Button {
+                                viewModel.toggleBankruptcy(for: activePlayer.id)
+                            } label: {
+                                Label("Cancelar falência", systemImage: "checkmark.circle.fill")
+                            }
+                        } else {
+                            Button(role: .destructive) {
+                                viewModel.toggleBankruptcy(for: activePlayer.id)
+                            } label: {
+                                Label("Declarar falência", systemImage: "xmark.octagon.fill")
+                            }
+                        }
+                    }
                     Ellipse()
                         .fill(PlayfulPalette.cobaltText.opacity(0.24))
                         .frame(width: 54, height: 8)
@@ -403,7 +462,9 @@ struct PlayfulMesaView: View {
                 Button {
                     guard enteredAmount > 0 else { return showToast("Digite um valor para pagar") }
                     if payMode == .friend {
+                        pendingFriendAmount = enteredAmount
                         activePlayerForTransaction = activePlayer
+                        amountDigits = "0"
                     } else {
                         viewModel.adjustBalance(for: activePlayer.id, delta: -enteredAmount)
                         amountDigits = "0"
@@ -435,16 +496,17 @@ struct PlayfulMesaView: View {
             .playful3DSurface(.white, cornerRadius: 999, depth: 3)
 
             Button {
-                HapticManager.selection()
-                showToast("Maquininha pronta para \(activePlayer.name)")
+                SoundManager.play(.buttonTap)
+                HapticManager.impact(.medium)
+                showSettingsSheet = true
             } label: {
-                Image(systemName: "square.grid.2x2.fill")
+                Image(systemName: "gearshape.fill")
                     .font(.system(size: 18, weight: .black))
                     .foregroundStyle(PlayfulPalette.yellowAccent)
                     .frame(width: 46, height: 46)
             }
             .buttonStyle(Playful3DButtonStyle(kind: .dark, cornerRadius: 23, depth: 3.5))
-            .accessibilityLabel("Maquininha")
+            .accessibilityLabel("Configurações da mesa")
 
             HStack(spacing: 4) {
                 dockButton(icon: "receipt.fill", label: "Extrato") { showTransactionHistory = true }
@@ -507,12 +569,12 @@ struct PlayfulMesaView: View {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             toastMessage = message
         }
-        Task { @MainActor in
+        toastTask?.cancel()
+        toastTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_200_000_000)
-            if toastMessage == message {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    toastMessage = nil
-                }
+            guard !Task.isCancelled, toastMessage == message else { return }
+            withAnimation(.easeOut(duration: 0.2)) {
+                toastMessage = nil
             }
         }
     }

@@ -14,10 +14,23 @@ struct TransactionModalView: View {
     let player: Player
     @Environment(\.dismiss) private var dismiss
     
-    @State private var selectedTab: Int = 0 // 0: Banco, 1: Pagar a Amigo
+    @State private var selectedTab: Int // 0: Banco, 1: Pagar a Amigo
     @State private var targetPlayerId: UUID? = nil
-    @State private var keypadValueString: String = ""
+    @State private var keypadValueString: String
     @State private var feedbackSuccessMessage: String? = nil
+
+    init(
+        viewModel: GameViewModel,
+        player: Player,
+        initialTab: Int = 0,
+        initialAmount: Decimal = 0
+    ) {
+        self.viewModel = viewModel
+        self.player = player
+        let amount = initialAmount > 0 ? NSDecimalNumber(decimal: initialAmount).stringValue : ""
+        _selectedTab = State(initialValue: initialTab)
+        _keypadValueString = State(initialValue: amount)
+    }
     
     private var currentPlayer: Player {
         viewModel.players.first(where: { $0.id == player.id }) ?? player
