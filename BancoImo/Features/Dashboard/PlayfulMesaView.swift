@@ -1,0 +1,603 @@
+//
+//  PlayfulMesaView.swift
+//  BancoImo
+//
+//  Created by Kaua on 27/12/26.
+//
+
+import SwiftUI
+
+/// Mesa Playful do redesign Stitch para iPhone: pôster do jogador da vez e maquininha 3D com teclado tátil.
+struct PlayfulMesaView: View {
+    @Bindable var viewModel: GameViewModel
+    @State private var multipeerService = MultipeerGameService.shared
+
+    @State private var selectedPlayerId: UUID? = nil
+    @State private var payMode: PayMode = .bank
+    @State private var amountDigits: String = "0"
+    @State private var activePlayerForTransaction: Player? = nil
+    @State private var showPropertiesSheet = false
+    @State private var showTransactionHistory = false
+    @State private var showSettingsSheet = false
+    @State private var showRankingSheet = false
+    @State private var showHostModal = false
+    @State private var toastMessage: String? = nil
+
+    private enum PayMode { case bank, friend }
+
+    private var activePlayer: Player {
+        if let id = selectedPlayerId, let found = viewModel.players.first(where: { $0.id == id }) {
+            return found
+        }
+        return viewModel.players.first ?? Player(name: "Jogador", balance: 1500, color: .blue)
+    }
+
+    private var rankedPlayers: [Player] {
+        viewModel.players.sorted { $0.balance > $1.balance }
+    }
+
+    private var rankOfActivePlayer: Int {
+        rankedPlayers.firstIndex(where: { $0.id == activePlayer.id }).map { $0 + 1 } ?? 1
+    }
+
+    private var enteredAmount: Decimal {
+        Decimal(string: amountDigits) ?? 0
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack(alignment: .top) {
+                PlayfulStage.mesa.gradient
+                    .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    header
+                    Spacer(minLength: 6)
+                    playerHero
+                    Spacer(minLength: 10)
+                    maquininha
+                    Spacer(minLength: 8)
+                    dock
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 12)
+                .padding(.bottom, 14)
+                .frame(maxWidth: 440)
+
+                if let toastMessage {
+                    PlayfulToastPill(message: toastMessage)
+                        .padding(.top, 70)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(10)
+                }
+            }
+            .navigationBarHidden(true)
+            .onAppear {
+                if selectedPlayerId == nil {
+                    selectedPlayerId = viewModel.players.first?.id
+                }
+            }
+            .confirmationDialog(
+                "Encerrar Partida",
+                isPresented: $viewModel.showResetConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Encerrar e Apagar Jogo", role: .destructive) {
+                    viewModel.resetGame()
+                }
+                Button("Continuar Jogando", role: .cancel) {}
+            } message: {
+                Text("Deseja realmente apagar a partida e todo o extrato da mesa?")
+            }
+            .alert(
+                "Atenção",
+                isPresented: Binding(
+                    get: { viewModel.errorMessage != nil },
+                    set: { if !$0 { viewModel.errorMessage = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
+            }
+            .sheet(item: $activePlayerForTransaction) { player in
+                TransactionModalView(viewModel: viewModel, player: player)
+            }
+            .sheet(isPresented: $showPropertiesSheet) {
+                PropertyCatalogView(viewModel: viewModel)
+            }
+            .sheet(isPresented: $showTransactionHistory) {
+                TransactionHistoryView(viewModel: viewModel)
+            }
+            .sheet(isPresented: $showSettingsSheet) {
+                mesaSettingsSheet
+            }
+            .sheet(isPresented: $showRankingSheet) {
+                rankingSheet
+            }
+            .sheet(isPresented: $showHostModal) {
+                MultiplayerHostModalView(viewModel: viewModel)
+            }
+        }
+    }
+
+    // MARK: - Cabeçalho
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            PlayfulCircleButton(systemImage: "pause.fill", accessibilityLabel: "Pausar partida") {
+                viewModel.pauseGame()
+            }
+
+            Button {
+                showHostModal = true
+            } label: {
+                Text("\(viewModel.formattedElapsedTime) • #\(multipeerService.currentSessionId)")
+                    .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+            }
+            .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 999, depth: 3))
+            .accessibilityLabel("Abrir PIN da mesa")
+
+            Spacer(minLength: 0)
+
+            PlayfulCircleButton(systemImage: "arrow.uturn.backward", accessibilityLabel: "Desfazer última jogada") {
+                viewModel.undoLastTransaction()
+            }
+
+            PlayfulCircleButton(
+                systemImage: viewModel.isSoundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                accessibilityLabel: "Alternar som"
+            ) {
+                viewModel.isSoundEnabled.toggle()
+            }
+        }
+    }
+
+    // MARK: - Jogador da Vez
+
+    private var playerHero: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Text("SUA VEZ")
+                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.yellowAccent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(PlayfulPalette.ink)
+                    .clipShape(Capsule())
+                    .playful3DSurface(.dark, cornerRadius: 999, depth: 3)
+
+                HStack(spacing: 4) {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: 11))
+                    Text("\(rankOfActivePlayer)º Lugar")
+                        .font(.system(size: 11, weight: .black, design: .rounded))
+                }
+                .foregroundStyle(PlayfulPalette.ink)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .playful3DSurface(.white, cornerRadius: 999, depth: 3)
+            }
+
+            PlayfulPosterTitle(text: activePlayer.name, size: 42)
+
+            HStack(alignment: .top, spacing: 6) {
+                statColumn(
+                    icon: "banknote.fill",
+                    value: activePlayer.balance.asCurrency,
+                    caption: "Saldo",
+                    valueColor: PlayfulPalette.ink
+                )
+
+                VStack(spacing: 6) {
+                    PlayfulMedallion(
+                        initial: String(activePlayer.name.prefix(1)).uppercased(),
+                        color: activePlayer.color.color,
+                        size: 72
+                    )
+                    Ellipse()
+                        .fill(PlayfulPalette.cobaltText.opacity(0.24))
+                        .frame(width: 54, height: 8)
+                }
+                .frame(maxWidth: .infinity)
+
+                statColumn(
+                    icon: "house.fill",
+                    value: "\(viewModel.properties(for: activePlayer.id).count) posses",
+                    caption: "Imóveis",
+                    valueColor: PlayfulPalette.cobaltText
+                )
+            }
+
+            HStack(spacing: 6) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(viewModel.players) { player in
+                            let isCurrent = player.id == activePlayer.id
+                            Button {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    selectedPlayerId = player.id
+                                }
+                                HapticManager.selection()
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Circle()
+                                        .fill(player.color.color)
+                                        .frame(width: 18, height: 18)
+                                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                    Text(player.name)
+                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                }
+                                .foregroundStyle(isCurrent ? .white : PlayfulPalette.ink)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                            }
+                            .buttonStyle(Playful3DButtonStyle(kind: isCurrent ? .dark : .white, depth: 2.5))
+                            .accessibilityLabel("Selecionar \(player.name)")
+                        }
+                    }
+                }
+
+                Button {
+                    passTurn()
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("Passar")
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .black))
+                    }
+                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(Playful3DButtonStyle(kind: .gold, depth: 3))
+                .accessibilityLabel("Passar a vez")
+            }
+        }
+    }
+
+    private func statColumn(icon: String, value: String, caption: String, valueColor: Color) -> some View {
+        VStack(spacing: 2) {
+            ZStack {
+                Circle().fill(PlayfulPalette.gold)
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .black))
+                    .foregroundStyle(PlayfulPalette.ink)
+            }
+            .frame(width: 34, height: 34)
+            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+            .playful3DSurface(.white, cornerRadius: 17, depth: 3)
+
+            Text(value)
+                .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                .foregroundStyle(valueColor)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(caption)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(PlayfulPalette.slateText)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Maquininha BancoImo Pay
+
+    private var maquininha: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                HStack(spacing: 2) {
+                    ForEach([PayMode.bank, PayMode.friend], id: \.self) { mode in
+                        Button {
+                            withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+                                payMode = mode
+                            }
+                            HapticManager.selection()
+                        } label: {
+                            Text(mode == .bank ? "Banco" : "Amigo")
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .foregroundStyle(payMode == mode ? .white : PlayfulPalette.slateText)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                        }
+                        .buttonStyle(.plain)
+                        .background(payMode == mode ? PlayfulPalette.ink : Color.clear)
+                        .clipShape(Capsule())
+                    }
+                }
+                .padding(4)
+                .playful3DSurface(.white, cornerRadius: 999, depth: 3)
+
+                Spacer()
+
+                Text("R$ \(formatDigits(amountDigits))")
+                    .font(.system(size: 28, weight: .black, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .shadow(color: .white.opacity(0.9), radius: 0, x: 0, y: 2)
+
+                PlayfulCircleButton(
+                    systemImage: "delete.left",
+                    accessibilityLabel: "Limpar valor",
+                    size: 34
+                ) {
+                    amountDigits = "0"
+                }
+            }
+
+            HStack(spacing: 8) {
+                ForEach([2000, 1000, 500], id: \.self) { quick in
+                    Button {
+                        appendAmount(quick)
+                    } label: {
+                        Text("+\(quick)")
+                            .font(.system(size: 12, weight: .heavy, design: .monospaced))
+                            .foregroundStyle(quick == 2000 ? PlayfulPalette.cobaltText : PlayfulPalette.ink)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 32)
+                    }
+                    .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 16, depth: 3))
+                }
+
+                Button {
+                    if !viewModel.isDiceEnabled { viewModel.isDiceEnabled = true }
+                    viewModel.rollDice()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "dice.fill")
+                            .font(.system(size: 13, weight: .black))
+                        Text("Dados")
+                            .font(.system(size: 12, weight: .black, design: .rounded))
+                    }
+                    .foregroundStyle(PlayfulPalette.ink)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 32)
+                }
+                .buttonStyle(Playful3DButtonStyle(kind: .yellow, cornerRadius: 16, depth: 3))
+            }
+
+            let keys: [[String]] = [
+                ["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["00", "0", "000"]
+            ]
+            ForEach(keys, id: \.self) { row in
+                HStack(spacing: 8) {
+                    ForEach(row, id: \.self) { key in
+                        Button {
+                            appendDigits(key)
+                        } label: {
+                            Text(key)
+                                .font(.system(size: 19, weight: .heavy, design: .monospaced))
+                                .foregroundStyle(PlayfulPalette.ink)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 38)
+                        }
+                        .buttonStyle(Playful3DButtonStyle(kind: .white, cornerRadius: 14, depth: 3))
+                        .accessibilityLabel("Tecla \(key)")
+                    }
+                }
+            }
+
+            HStack(spacing: 10) {
+                Button {
+                    guard enteredAmount > 0 else { return showToast("Digite um valor para receber") }
+                    viewModel.adjustBalance(for: activePlayer.id, delta: enteredAmount)
+                    amountDigits = "0"
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.down.left")
+                        Text("Receber")
+                    }
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                }
+                .buttonStyle(Playful3DButtonStyle(kind: .emerald, cornerRadius: 22, depth: 4))
+
+                Button {
+                    guard enteredAmount > 0 else { return showToast("Digite um valor para pagar") }
+                    if payMode == .friend {
+                        activePlayerForTransaction = activePlayer
+                    } else {
+                        viewModel.adjustBalance(for: activePlayer.id, delta: -enteredAmount)
+                        amountDigits = "0"
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.up.right")
+                        Text("Pagar")
+                    }
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                }
+                .buttonStyle(Playful3DButtonStyle(kind: .crimson, cornerRadius: 22, depth: 4))
+            }
+        }
+    }
+
+    // MARK: - Dock Flutuante
+
+    private var dock: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 4) {
+                dockButton(icon: "house.fill", label: "Voltar ao início") { viewModel.pauseGame() }
+                dockButton(icon: "building.2.fill", label: "Imóveis") { showPropertiesSheet = true }
+            }
+            .padding(5)
+            .playful3DSurface(.white, cornerRadius: 999, depth: 3)
+
+            Button {
+                HapticManager.selection()
+                showToast("Maquininha pronta para \(activePlayer.name)")
+            } label: {
+                Image(systemName: "square.grid.2x2.fill")
+                    .font(.system(size: 18, weight: .black))
+                    .foregroundStyle(PlayfulPalette.yellowAccent)
+                    .frame(width: 46, height: 46)
+            }
+            .buttonStyle(Playful3DButtonStyle(kind: .dark, cornerRadius: 23, depth: 3.5))
+            .accessibilityLabel("Maquininha")
+
+            HStack(spacing: 4) {
+                dockButton(icon: "receipt.fill", label: "Extrato") { showTransactionHistory = true }
+                dockButton(icon: "trophy.fill", label: "Ranking") { showRankingSheet = true }
+            }
+            .padding(5)
+            .playful3DSurface(.white, cornerRadius: 999, depth: 3)
+        }
+    }
+
+    private func dockButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            SoundManager.play(.buttonTap)
+            HapticManager.impact(.light)
+            action()
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(PlayfulPalette.ink)
+                .frame(width: 36, height: 36)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    // MARK: - Ações e Sheets
+
+    private func appendDigits(_ digits: String) {
+        let candidate = (amountDigits == "0" ? "" : amountDigits) + digits
+        let trimmed = String(candidate.prefix(7))
+        amountDigits = trimmed.isEmpty ? "0" : trimmed
+        SoundManager.play(.keypadTap)
+    }
+
+    private func appendAmount(_ value: Int) {
+        let current = Decimal(string: amountDigits) ?? 0
+        let next = min(current + Decimal(value), 9_999_999)
+        amountDigits = "\(NSDecimalNumber(decimal: next).intValue)"
+        SoundManager.play(.keypadTap)
+    }
+
+    private func formatDigits(_ digits: String) -> String {
+        let value = Int(digits) ?? 0
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = "."
+        return formatter.string(from: NSNumber(value: value)) ?? digits
+    }
+
+    private func passTurn() {
+        let players = viewModel.players
+        guard !players.isEmpty else { return }
+        let currentIndex = players.firstIndex(where: { $0.id == activePlayer.id }) ?? 0
+        selectedPlayerId = players[(currentIndex + 1) % players.count].id
+        HapticManager.selection()
+        SoundManager.play(.buttonTap)
+    }
+
+    private func showToast(_ message: String) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+            toastMessage = message
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_200_000_000)
+            if toastMessage == message {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    toastMessage = nil
+                }
+            }
+        }
+    }
+
+    private var mesaSettingsSheet: some View {
+        NavigationStack {
+            ZStack {
+                PlayfulStage.mesa.gradient.ignoresSafeArea()
+                List {
+                    Section("Recursos da Mesa") {
+                        Toggle("Dados Virtuais", isOn: $viewModel.isDiceEnabled)
+                        Toggle("Efeitos Sonoros", isOn: $viewModel.isSoundEnabled)
+                        Toggle("Manter Tela Ativa", isOn: $viewModel.isKeepScreenAwakeEnabled)
+                    }
+                    Section("Partida") {
+                        HStack {
+                            Text("Tempo decorrido")
+                            Spacer()
+                            Text(viewModel.formattedElapsedTime).font(.headline.monospacedDigit())
+                        }
+                        if viewModel.canUndo {
+                            Button("Desfazer última jogada") {
+                                showSettingsSheet = false
+                                viewModel.undoLastTransaction()
+                            }
+                        }
+                        Button("Encerrar e Apagar Partida", role: .destructive) {
+                            showSettingsSheet = false
+                            viewModel.showResetConfirmation = true
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Configurações da Mesa")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Fechar") { showSettingsSheet = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private var rankingSheet: some View {
+        NavigationStack {
+            ZStack {
+                PlayfulStage.mesa.gradient.ignoresSafeArea()
+                List {
+                    ForEach(Array(rankedPlayers.enumerated()), id: \.element.id) { index, player in
+                        HStack(spacing: 12) {
+                            Text("\(index + 1)º")
+                                .font(.system(size: 13, weight: .black, design: .monospaced))
+                                .foregroundStyle(PlayfulPalette.cobaltText)
+                            PlayfulMedallion(
+                                initial: String(player.name.prefix(1)).uppercased(),
+                                color: player.color.color,
+                                size: 32
+                            )
+                            Text(player.name)
+                                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            Spacer()
+                            Text(player.balance.asCurrency)
+                                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Ranking da Mesa")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Fechar") { showRankingSheet = false }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+}
+
+#Preview {
+    let vm = GameViewModel()
+    vm.updateInitialBalance(2000)
+    vm.addPlayer(name: "Lucas", color: .red)
+    vm.addPlayer(name: "Mariana", color: .blue)
+    vm.isGameActive = true
+    return PlayfulMesaView(viewModel: vm)
+}

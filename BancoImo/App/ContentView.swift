@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var multipeerService = MultipeerGameService.shared
     @State private var isShowingSplash: Bool = true
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
     var body: some View {
         ZStack {
@@ -42,12 +43,18 @@ struct ContentView: View {
                             removal: .move(edge: .bottom).combined(with: .opacity)
                         ))
                     } else if viewModel.isGameActive {
-                        // MARK: Modo Mesa Central Ativa (iPad / Standalone)
-                        GameDashboardView(viewModel: viewModel)
-                            .transition(.asymmetric(
-                                insertion: .opacity.combined(with: .scale(scale: 0.98)),
-                                removal: .opacity.combined(with: .scale(scale: 1.02))
-                            ))
+                        // MARK: Modo Mesa Ativa (iPhone Playful / iPad Mesa Central)
+                        Group {
+                            if horizontalSizeClass == .regular {
+                                GameDashboardView(viewModel: viewModel)
+                            } else {
+                                PlayfulMesaView(viewModel: viewModel)
+                            }
+                        }
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 0.98)),
+                            removal: .opacity.combined(with: .scale(scale: 1.02))
+                        ))
                     } else {
                         // MARK: Menu Inicial & Criação de Sala
                         SetupView(viewModel: viewModel)

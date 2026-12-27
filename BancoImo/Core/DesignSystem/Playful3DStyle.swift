@@ -63,11 +63,6 @@ struct Playful3DButtonStyle: ButtonStyle {
         configuration.label
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(kind.depthColor)
-                    .offset(y: currentDepth)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(kind.face)
                     .overlay(
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -78,6 +73,11 @@ struct Playful3DButtonStyle: ButtonStyle {
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                             .stroke(kind.border ?? .clear, lineWidth: 1)
                     )
+            )
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(kind.depthColor)
+                    .offset(y: currentDepth)
             )
             .offset(y: pressed ? depth - currentDepth : 0)
             .shadow(color: Color.black.opacity(0.14), radius: pressed ? 3 : depth * 2.2, x: 0, y: currentDepth * 1.5)
@@ -105,11 +105,6 @@ private struct Playful3DSurfaceModifier: ViewModifier {
         content
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(kind.depthColor)
-                    .offset(y: depth)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(kind.face)
                     .overlay(
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -120,6 +115,11 @@ private struct Playful3DSurfaceModifier: ViewModifier {
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                             .stroke(kind.border ?? .clear, lineWidth: 1)
                     )
+            )
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(kind.depthColor)
+                    .offset(y: depth)
             )
             .shadow(color: Color.black.opacity(0.12), radius: depth * 2, x: 0, y: depth * 1.4)
     }
