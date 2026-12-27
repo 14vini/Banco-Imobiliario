@@ -67,7 +67,7 @@ struct SetupStepInitialBalanceView: View {
                     Circle().fill(PlayfulPalette.gold)
                     Image(systemName: "banknote.fill")
                         .font(.system(size: 26, weight: .black))
-                        .foregroundStyle(PlayfulPalette.ink)
+                        .foregroundStyle(PlayfulPalette.inkDeep)
                 }
                 .frame(width: 56, height: 56)
                 .overlay(Circle().stroke(Color.white, lineWidth: 4))
@@ -107,7 +107,13 @@ struct SetupStepInitialBalanceView: View {
                                 }
                             }
                     }
-                    .shadow(color: .white.opacity(0.9), radius: 0, x: 0, y: 3)
+                    .shadow(
+                        color: PlayfulPalette.adaptive(
+                            light: Color.white.opacity(0.9),
+                            dark: PlayfulPalette.inkDeep.opacity(0.75)
+                        ),
+                        radius: 0, x: 0, y: 3
+                    )
                     .shadow(color: PlayfulPalette.goldDeep.opacity(0.22), radius: 10, x: 0, y: 7)
 
                     PlayfulCircleButton(

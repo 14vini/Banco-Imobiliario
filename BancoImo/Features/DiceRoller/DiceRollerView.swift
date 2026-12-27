@@ -218,7 +218,13 @@ struct RealisticDieView: View {
                     RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
                         .stroke(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.8), Color.clear],
+                                colors: [
+                                    PlayfulPalette.adaptive(
+                                        light: Color.white.opacity(0.8),
+                                        dark: Color.white.opacity(0.18)
+                                    ),
+                                    Color.clear
+                                ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),

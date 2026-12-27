@@ -174,7 +174,7 @@ struct PropertyCatalogView: View {
                     .fill(color)
                 Image(systemName: icon)
                     .font(.system(size: 11, weight: .black))
-                    .foregroundStyle(darkInk ? AppTheme.strokeBlack : Color.white)
+                    .foregroundStyle(darkInk ? PlayfulPalette.inkDeep : Color.white)
             }
             .frame(width: 26, height: 26)
             .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1.5))
@@ -237,7 +237,7 @@ struct PropertyCatalogView: View {
                 } label: {
                     Text("Todos (\(viewModel.properties.count))")
                         .font(.system(size: 11.5, weight: .heavy, design: .rounded))
-                        .foregroundStyle(selectedPlayerIdFilter == nil ? AppTheme.strokeBlack : PlayfulPalette.ink)
+                        .foregroundStyle(selectedPlayerIdFilter == nil ? PlayfulPalette.inkDeep : PlayfulPalette.ink)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                 }
@@ -262,7 +262,7 @@ struct PropertyCatalogView: View {
                             Text("\(player.name) (\(count))")
                                 .font(.system(size: 11.5, weight: .heavy, design: .rounded))
                         }
-                        .foregroundStyle(isSelected ? AppTheme.strokeBlack : PlayfulPalette.ink)
+                        .foregroundStyle(isSelected ? PlayfulPalette.inkDeep : PlayfulPalette.ink)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                     }

@@ -65,6 +65,7 @@ struct SetupStepPlayersView: View {
             HStack(spacing: 10) {
                 TextField("Nome do amigo (ex: Mariana)", text: $newPlayerName)
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlayfulPalette.ink)
                     .focused($isNameFieldFocused)
                     .onSubmit { submitPlayer() }
                     .padding(.leading, 12)

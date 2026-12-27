@@ -723,6 +723,7 @@ struct GameDashboardView: View {
                         }
                     }
                 }
+                .scrollContentBackground(.hidden)
             }
             .navigationTitle("Configurações da Mesa")
             .navigationBarTitleDisplayMode(.inline)

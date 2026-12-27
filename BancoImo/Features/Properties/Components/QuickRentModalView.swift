@@ -143,7 +143,7 @@ struct QuickRentModalView: View {
                 } else if hasMonopoly {
                     Text("MONOPÓLIO 2x")
                         .font(.system(size: 9.5, weight: .black, design: .rounded))
-                        .foregroundStyle(AppTheme.strokeBlack)
+                        .foregroundStyle(PlayfulPalette.inkDeep)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(PlayfulPalette.gold)
@@ -228,13 +228,13 @@ struct QuickRentModalView: View {
                                 
                                 Text(player.name)
                                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(isSelected ? AppTheme.strokeBlack : PlayfulPalette.ink)
+                                    .foregroundStyle(isSelected ? PlayfulPalette.inkDeep : PlayfulPalette.ink)
                                 
                                 Spacer()
                                 
                                 Text("Saldo: \(player.balance.asCurrency)")
                                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .foregroundStyle(isSelected ? AppTheme.strokeBlack.opacity(0.75) : PlayfulPalette.slateText)
+                                    .foregroundStyle(isSelected ? PlayfulPalette.inkDeep.opacity(0.75) : PlayfulPalette.slateText)
                                 
                                 if isSelected {
                                     Image(systemName: "checkmark.circle.fill")

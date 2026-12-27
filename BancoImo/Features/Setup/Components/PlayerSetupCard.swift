@@ -45,7 +45,7 @@ struct PlayerSetupCard: View {
                         .foregroundStyle(PlayfulPalette.yellowAccent)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(PlayfulPalette.ink)
+                        .background(PlayfulPalette.darkSurface)
                         .clipShape(Capsule())
                     }
                 }

@@ -50,6 +50,14 @@ struct PlayfulHeroCardView: View {
             ? LinearGradient(colors: [Color(white: 0.38), Color(white: 0.26)], startPoint: .topLeading, endPoint: .bottomTrailing)
             : player.color.cardGradient
     }
+
+    private var cardPrimaryInk: Color {
+        player.isBankrupt ? .white : player.color.cardTextColor
+    }
+
+    private var cardSecondaryInk: Color {
+        player.isBankrupt ? Color.white.opacity(0.78) : player.color.cardSubtextColor
+    }
     
     var body: some View {
         VStack(spacing: 10) {
@@ -81,7 +89,7 @@ struct PlayfulHeroCardView: View {
                             HStack(spacing: 6) {
                                 Text(player.name)
                                     .font(.system(size: 18, weight: .black, design: .rounded))
-                                    .foregroundStyle(player.color.cardTextColor)
+                                    .foregroundStyle(cardPrimaryInk)
                                     .lineLimit(1)
                                 
                                 if isLeader {
@@ -112,14 +120,14 @@ struct PlayfulHeroCardView: View {
                             Text("VEZ ATUAL")
                                 .font(.system(size: 9.5, weight: .heavy, design: .rounded))
                                 .tracking(0.8)
-                                .foregroundStyle(player.color.cardSubtextColor)
+                                .foregroundStyle(cardSecondaryInk)
                         }
                         
                         Spacer()
                         
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(player.color.cardSubtextColor)
+                            .foregroundStyle(cardSecondaryInk)
                             .padding(7)
                             .background(Color.white.opacity(0.20))
                             .clipShape(Circle())
@@ -175,9 +183,9 @@ struct PlayfulHeroCardView: View {
                             Text(netWorth.asCurrency)
                                 .font(.system(size: 11, weight: .black, design: .monospaced))
                         }
-                        .foregroundStyle(player.color.cardSubtextColor)
+                        .foregroundStyle(cardSecondaryInk)
                     }
-                    .foregroundStyle(player.color.cardTextColor)
+                    .foregroundStyle(cardPrimaryInk)
                 }
                 .padding(18)
                 .background(cardFaceGradient)

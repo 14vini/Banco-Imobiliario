@@ -130,11 +130,25 @@ private struct Playful3DSurfaceModifier: ViewModifier {
     }
 }
 
-/// Título pôster em caixa alta com relevo 3D em duas camadas (luz superior + sombra quente).
+/// Título pôster em caixa alta com relevo 3D em duas camadas (extrusão adaptativa + sombra quente).
 struct PlayfulPosterTitle: View {
     let text: String
     var size: CGFloat = 50
     var ink: Color = .white
+
+    private var bevelShadowColor: Color {
+        if ink == .white {
+            return PlayfulPalette.adaptive(
+                light: PlayfulPalette.inkDeep.opacity(0.18),
+                dark: PlayfulPalette.inkDeep.opacity(0.82)
+            )
+        } else {
+            return PlayfulPalette.adaptive(
+                light: Color.white.opacity(0.85),
+                dark: PlayfulPalette.inkDeep.opacity(0.82)
+            )
+        }
+    }
 
     var body: some View {
         Text(text.uppercased())
@@ -143,7 +157,7 @@ struct PlayfulPosterTitle: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(ink)
-            .shadow(color: .white.opacity(0.75), radius: 0, x: 0, y: 3)
+            .shadow(color: bevelShadowColor, radius: 0, x: 0, y: 3)
             .shadow(color: PlayfulPalette.goldDeep.opacity(0.28), radius: 12, x: 0, y: 8)
     }
 }

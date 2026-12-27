@@ -150,7 +150,7 @@ struct PropertyCardView: View {
                     if hasMonopoly {
                         Text("MONOPÓLIO 2x")
                             .font(.system(size: 8, weight: .black))
-                            .foregroundStyle(AppTheme.strokeBlack)
+                            .foregroundStyle(PlayfulPalette.inkDeep)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
                             .background(PlayfulPalette.gold)
@@ -364,7 +364,7 @@ struct PropertyCardView: View {
                                     Text(property.housesCount == 4 ? "+Hotel" : "+Casa")
                                         .font(.system(size: 11, weight: .black, design: .rounded))
                                 }
-                                .foregroundStyle(AppTheme.strokeBlack)
+                                .foregroundStyle(PlayfulPalette.inkDeep)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                             }

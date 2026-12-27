@@ -179,7 +179,7 @@ struct PlayfulLobbyView: View {
                     .fill(PlayfulPalette.gold)
                 Image(systemName: "dice.fill")
                     .font(.system(size: 34, weight: .black))
-                    .foregroundStyle(PlayfulPalette.ink)
+                    .foregroundStyle(PlayfulPalette.inkDeep)
             }
             .frame(width: 76, height: 76)
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white, lineWidth: 3))
@@ -206,7 +206,13 @@ struct PlayfulLobbyView: View {
                     Text(number)
                         .font(.system(size: 62, weight: .black, design: .rounded))
                         .foregroundStyle(tint)
-                        .shadow(color: .white.opacity(0.9), radius: 0, x: 0, y: 3)
+                        .shadow(
+                            color: PlayfulPalette.adaptive(
+                                light: Color.white.opacity(0.9),
+                                dark: PlayfulPalette.inkDeep.opacity(0.75)
+                            ),
+                            radius: 0, x: 0, y: 3
+                        )
                         .offset(x: -6)
                     ZStack {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)

@@ -12,6 +12,10 @@ struct SetupStepReadyView: View {
     @Bindable var viewModel: GameViewModel
     let onStart: () -> Void
 
+    private var positiveInk: Color {
+        PlayfulPalette.adaptive(light: PlayfulPalette.emerald, dark: PlayfulPalette.limeAccent)
+    }
+
     var body: some View {
         ZStack {
             PlayfulStage.ready.gradient
@@ -54,7 +58,7 @@ struct SetupStepReadyView: View {
                     Circle().fill(PlayfulPalette.gold)
                     Image(systemName: "dice.fill")
                         .font(.system(size: 22, weight: .black))
-                        .foregroundStyle(PlayfulPalette.ink)
+                        .foregroundStyle(PlayfulPalette.inkDeep)
                 }
                 .frame(width: 54, height: 54)
                 .overlay(Circle().stroke(Color.white, lineWidth: 3))
@@ -81,7 +85,7 @@ struct SetupStepReadyView: View {
                                 .lineLimit(1)
                             Text(player.balance.asCurrency)
                                 .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                .foregroundStyle(PlayfulPalette.emerald)
+                                .foregroundStyle(positiveInk)
                         }
                     }
                 }
@@ -97,7 +101,13 @@ struct SetupStepReadyView: View {
                         .font(.system(size: 28, weight: .black, design: .rounded))
                         .foregroundStyle(PlayfulPalette.ink)
                         .monospacedDigit()
-                        .shadow(color: .white.opacity(0.85), radius: 0, x: 0, y: 2)
+                        .shadow(
+                            color: PlayfulPalette.adaptive(
+                                light: Color.white.opacity(0.85),
+                                dark: PlayfulPalette.inkDeep.opacity(0.75)
+                            ),
+                            radius: 0, x: 0, y: 2
+                        )
                 }
                 Spacer()
                 VStack(spacing: 2) {

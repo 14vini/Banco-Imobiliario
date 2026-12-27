@@ -327,7 +327,7 @@ struct PlayfulMesaView: View {
                 Circle().fill(PlayfulPalette.gold)
                 Image(systemName: icon)
                     .font(.system(size: 14, weight: .black))
-                    .foregroundStyle(PlayfulPalette.ink)
+                    .foregroundStyle(PlayfulPalette.inkDeep)
             }
             .frame(width: 34, height: 34)
             .overlay(Circle().stroke(Color.white, lineWidth: 2))
@@ -381,7 +381,13 @@ struct PlayfulMesaView: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .shadow(color: .white.opacity(0.9), radius: 0, x: 0, y: 2)
+                    .shadow(
+                        color: PlayfulPalette.adaptive(
+                            light: Color.white.opacity(0.9),
+                            dark: PlayfulPalette.inkDeep.opacity(0.75)
+                        ),
+                        radius: 0, x: 0, y: 2
+                    )
 
                 PlayfulCircleButton(
                     systemImage: "delete.left",
@@ -416,7 +422,7 @@ struct PlayfulMesaView: View {
                         Text("Dados")
                             .font(.system(size: 12, weight: .black, design: .rounded))
                     }
-                    .foregroundStyle(PlayfulPalette.ink)
+                    .foregroundStyle(PlayfulPalette.inkDeep)
                     .frame(maxWidth: .infinity)
                     .frame(height: 32)
                 }
@@ -609,6 +615,7 @@ struct PlayfulMesaView: View {
                         }
                     }
                 }
+                .scrollContentBackground(.hidden)
             }
             .navigationTitle("Configurações da Mesa")
             .navigationBarTitleDisplayMode(.inline)
@@ -644,6 +651,7 @@ struct PlayfulMesaView: View {
                         }
                     }
                 }
+                .scrollContentBackground(.hidden)
             }
             .navigationTitle("Ranking da Mesa")
             .navigationBarTitleDisplayMode(.inline)

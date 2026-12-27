@@ -31,7 +31,9 @@ struct CompactLeaderboardWidget: View {
             HStack(spacing: 6) {
                 Image(systemName: "trophy.fill")
                     .font(.system(size: 12, weight: .black))
-                    .foregroundStyle(PlayfulPalette.goldDeep)
+                    .foregroundStyle(
+                        PlayfulPalette.adaptive(light: PlayfulPalette.goldDeep, dark: PlayfulPalette.gold)
+                    )
                 
                 Text("PLACAR DA MESA")
                     .font(.system(size: 11, weight: .black, design: .rounded))
