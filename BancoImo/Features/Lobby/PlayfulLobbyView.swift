@@ -54,7 +54,7 @@ struct PlayfulLobbyView: View {
     private var header: some View {
         HStack {
             ZStack {
-                Circle().fill(PlayfulPalette.ink)
+                Circle().fill(PlayfulPalette.darkSurface)
                 Image(systemName: "dollarsign.circle.fill")
                     .font(.system(size: 24, weight: .black))
                     .foregroundStyle(PlayfulPalette.yellowAccent)
@@ -84,7 +84,7 @@ struct PlayfulLobbyView: View {
                         .font(.system(size: 10, weight: .black, design: .monospaced))
                         .foregroundStyle(PlayfulPalette.yellowAccent)
                         .frame(width: 18, height: 18)
-                        .background(PlayfulPalette.ink)
+                        .background(PlayfulPalette.darkSurface)
                         .clipShape(Circle())
                         .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                         .offset(x: -4, y: -4)
@@ -295,9 +295,9 @@ struct PlayfulLobbyView: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(PlayfulPalette.ink)
+                .foregroundStyle(isActive ? PlayfulPalette.inkDeep : PlayfulPalette.ink)
                 .frame(width: 38, height: 38)
-                .background(isActive ? PlayfulPalette.yellowAccent : Color.white)
+                .background(isActive ? PlayfulPalette.yellowAccent : PlayfulPalette.surface)
                 .clipShape(Circle())
                 .overlay(
                     Circle().stroke(isActive ? PlayfulPalette.ink : PlayfulPalette.slateBorder, lineWidth: isActive ? 2 : 1)

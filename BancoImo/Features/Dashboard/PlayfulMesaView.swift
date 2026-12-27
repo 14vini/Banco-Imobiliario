@@ -201,7 +201,7 @@ struct PlayfulMesaView: View {
                     .foregroundStyle(PlayfulPalette.yellowAccent)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
-                    .background(PlayfulPalette.ink)
+                    .background(PlayfulPalette.darkSurface)
                     .clipShape(Capsule())
                     .playful3DSurface(.dark, cornerRadius: 999, depth: 3)
 
@@ -311,7 +311,7 @@ struct PlayfulMesaView: View {
                             .font(.system(size: 11, weight: .black))
                     }
                     .font(.system(size: 11, weight: .black, design: .rounded))
-                    .foregroundStyle(PlayfulPalette.ink)
+                    .foregroundStyle(PlayfulPalette.inkDeep)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                 }

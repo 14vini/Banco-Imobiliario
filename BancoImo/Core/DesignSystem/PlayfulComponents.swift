@@ -52,7 +52,7 @@ struct PlayfulStepIndicator: View {
                         .foregroundStyle(accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(PlayfulPalette.ink)
+                        .background(PlayfulPalette.darkSurface)
                         .clipShape(Capsule())
                 } else {
                     Text("\(step)")
@@ -140,7 +140,7 @@ struct PlayfulTogglePill: View {
         HStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(PlayfulPalette.ink)
+                    .fill(PlayfulPalette.darkSurface)
                 Image(systemName: systemImage)
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(PlayfulPalette.yellowAccent)
