@@ -13,7 +13,7 @@ struct PlayfulMesaView: View {
     @State private var multipeerService = MultipeerGameService.shared
 
     @State private var selectedPlayerId: UUID? = nil
-    @State private var payMode: PayMode = .bank
+    @State private var targetMode: TargetMode = .bank
     @State private var amountDigits: String = "0"
     @State private var activePlayerForTransaction: Player? = nil
     @State private var showPropertiesSheet = false
@@ -23,9 +23,8 @@ struct PlayfulMesaView: View {
     @State private var showHostModal = false
     @State private var toastMessage: String? = nil
     @State private var toastTask: Task<Void, Never>? = nil
-    @State private var pendingFriendAmount: Decimal = 0
 
-    private enum PayMode { case bank, friend }
+    private enum TargetMode { case bank, friend }
 
     private var activePlayer: Player {
         if let id = selectedPlayerId, let found = viewModel.players.first(where: { $0.id == id }) {
@@ -45,8 +44,30 @@ struct PlayfulMesaView: View {
         rankedPlayers.firstIndex(where: { $0.id == activePlayer.id }).map { $0 + 1 } ?? 1
     }
 
+    /// Próximo jogador da mesa (destino do "Passar vez" e do modo amigo).
+    private var nextPlayer: Player? {
+        let players = viewModel.players
+        guard players.count > 1 else { return nil }
+        let currentIndex = players.firstIndex(where: { $0.id == activePlayer.id }) ?? 0
+        return players[(currentIndex + 1) % players.count]
+    }
+
     private var enteredAmount: Decimal {
         Decimal(string: amountDigits) ?? 0
+    }
+
+    private var receiveLabel: String {
+        if targetMode == .friend, let other = nextPlayer {
+            return "Cobrar \(other.name)"
+        }
+        return "Receber do Banco"
+    }
+
+    private var payLabel: String {
+        if targetMode == .friend, let other = nextPlayer {
+            return "Pagar \(other.name)"
+        }
+        return "Pagar ao Banco"
     }
 
     var body: some View {
@@ -100,9 +121,6 @@ struct PlayfulMesaView: View {
                 }
             }
             .onDisappear { toastTask?.cancel() }
-            .onChange(of: activePlayerForTransaction) { _, newValue in
-                if newValue == nil { pendingFriendAmount = 0 }
-            }
             .confirmationDialog(
                 "Encerrar Partida",
                 isPresented: $viewModel.showResetConfirmation,
@@ -130,8 +148,8 @@ struct PlayfulMesaView: View {
                 TransactionModalView(
                     viewModel: viewModel,
                     player: player,
-                    initialTab: payMode == .friend ? 1 : 0,
-                    initialAmount: pendingFriendAmount
+                    initialTab: targetMode == .friend ? 1 : 0,
+                    initialAmount: enteredAmount
                 )
             }
             .sheet(isPresented: $showPropertiesSheet) {
@@ -228,11 +246,21 @@ struct PlayfulMesaView: View {
                 )
 
                 VStack(spacing: 6) {
-                    PlayfulMedallion(
-                        initial: String(activePlayer.name.prefix(1)).uppercased(),
-                        color: activePlayer.color.color,
-                        size: 72
-                    )
+                    ZStack(alignment: .topTrailing) {
+                        PlayfulMedallion(
+                            initial: String(activePlayer.name.prefix(1)).uppercased(),
+                            color: activePlayer.color.color,
+                            size: 72
+                        )
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 11, weight: .black))
+                            .foregroundStyle(PlayfulPalette.inkDeep)
+                            .frame(width: 24, height: 24)
+                            .background(PlayfulPalette.gold)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                            .offset(x: 6, y: -4)
+                    }
                     .contextMenu {
                         Button {
                             viewModel.receiveSalary(for: activePlayer.id)
@@ -273,50 +301,25 @@ struct PlayfulMesaView: View {
                 )
             }
 
-            HStack(spacing: 6) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(viewModel.players) { player in
-                            let isCurrent = player.id == activePlayer.id
-                            Button {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                                    selectedPlayerId = player.id
-                                }
-                                HapticManager.selection()
-                            } label: {
-                                HStack(spacing: 5) {
-                                    Circle()
-                                        .fill(player.color.color)
-                                        .frame(width: 18, height: 18)
-                                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
-                                    Text(player.name)
-                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                }
-                                .foregroundStyle(isCurrent ? .white : PlayfulPalette.ink)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 5)
-                            }
-                            .buttonStyle(Playful3DButtonStyle(kind: isCurrent ? .dark : .white, depth: 2.5))
-                            .accessibilityLabel("Selecionar \(player.name)")
-                        }
-                    }
-                }
-
+            // Controle único de passagem de vez (Stitch: "Passar vez → <próximo>")
+            if let nextPlayer {
                 Button {
                     passTurn()
                 } label: {
-                    HStack(spacing: 3) {
-                        Text("Passar")
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .black))
+                    HStack(spacing: 6) {
+                        Text("Passar vez")
+                        Image(systemName: "arrow.forward")
+                            .font(.system(size: 12, weight: .black))
+                        Text(nextPlayer.name)
+                            .fontWeight(.heavy)
                     }
-                    .font(.system(size: 11, weight: .black, design: .rounded))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundStyle(PlayfulPalette.inkDeep)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 7)
                 }
                 .buttonStyle(Playful3DButtonStyle(kind: .gold, depth: 3))
-                .accessibilityLabel("Passar a vez")
+                .accessibilityLabel("Passar vez para \(nextPlayer.name)")
             }
         }
     }
@@ -351,29 +354,60 @@ struct PlayfulMesaView: View {
     private var maquininha: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                HStack(spacing: 2) {
-                    ForEach([PayMode.bank, PayMode.friend], id: \.self) { mode in
+                HStack(spacing: 5) {
+                    Button {
+                        withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+                            targetMode = .bank
+                        }
+                        HapticManager.selection()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "building.columns.fill")
+                                .font(.system(size: 12, weight: .black))
+                                .foregroundStyle(targetMode == .bank ? PlayfulPalette.yellowAccent : PlayfulPalette.ink)
+                            Text("Banco")
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .foregroundStyle(targetMode == .bank ? .white : PlayfulPalette.ink)
+                        }
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                    }
+                    .buttonStyle(Playful3DButtonStyle(
+                        kind: targetMode == .bank ? .dark : .white,
+                        cornerRadius: 999,
+                        depth: 2.5
+                    ))
+                    .accessibilityLabel("Negociar com o Banco")
+
+                    if let nextPlayer {
                         Button {
                             withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
-                                payMode = mode
+                                targetMode = .friend
                             }
                             HapticManager.selection()
                         } label: {
-                            Text(mode == .bank ? "Banco" : "Amigo")
-                                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                .foregroundStyle(payMode == mode ? .white : PlayfulPalette.slateText)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 7)
+                            HStack(spacing: 5) {
+                                Circle()
+                                    .fill(nextPlayer.color.color)
+                                    .frame(width: 18, height: 18)
+                                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                Text(nextPlayer.name)
+                                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            }
+                            .foregroundStyle(targetMode == .friend ? .white : PlayfulPalette.ink)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
                         }
-                        .buttonStyle(.plain)
-                        .background(payMode == mode ? PlayfulPalette.darkSurface : Color.clear)
-                        .clipShape(Capsule())
+                        .buttonStyle(Playful3DButtonStyle(
+                            kind: targetMode == .friend ? .dark : .white,
+                            cornerRadius: 999,
+                            depth: 2.5
+                        ))
+                        .accessibilityLabel("Negociar com \(nextPlayer.name)")
                     }
                 }
-                .padding(4)
-                .playful3DSurface(.white, cornerRadius: 999, depth: 3)
 
-                Spacer()
+                Spacer(minLength: 0)
 
                 Text("R$ \(formatDigits(amountDigits))")
                     .font(.system(size: 28, weight: .black, design: .rounded))
@@ -453,41 +487,55 @@ struct PlayfulMesaView: View {
             HStack(spacing: 10) {
                 Button {
                     guard enteredAmount > 0 else { return showToast("Digite um valor para receber") }
-                    viewModel.adjustBalance(for: activePlayer.id, delta: enteredAmount)
+                    if targetMode == .friend, let other = nextPlayer {
+                        guard viewModel.transferMoney(from: other.id, to: activePlayer.id, amount: enteredAmount) else {
+                            return showToast("Não foi possível cobrar \(other.name)")
+                        }
+                    } else {
+                        viewModel.adjustBalance(for: activePlayer.id, delta: enteredAmount)
+                    }
                     amountDigits = "0"
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
                         Image(systemName: "arrow.down.left")
-                        Text("Receber")
+                        Text(receiveLabel)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
+                    .padding(.horizontal, 8)
                 }
                 .buttonStyle(Playful3DButtonStyle(kind: .emerald, cornerRadius: 22, depth: 4))
+                .accessibilityLabel(receiveLabel)
 
                 Button {
                     guard enteredAmount > 0 else { return showToast("Digite um valor para pagar") }
-                    if payMode == .friend {
-                        pendingFriendAmount = enteredAmount
-                        activePlayerForTransaction = activePlayer
-                        amountDigits = "0"
+                    if targetMode == .friend, let other = nextPlayer {
+                        guard viewModel.transferMoney(from: activePlayer.id, to: other.id, amount: enteredAmount) else {
+                            return showToast("Não foi possível pagar \(other.name)")
+                        }
                     } else {
                         viewModel.adjustBalance(for: activePlayer.id, delta: -enteredAmount)
-                        amountDigits = "0"
                     }
+                    amountDigits = "0"
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
                         Image(systemName: "arrow.up.right")
-                        Text("Pagar")
+                        Text(payLabel)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
+                    .padding(.horizontal, 8)
                 }
                 .buttonStyle(Playful3DButtonStyle(kind: .crimson, cornerRadius: 22, depth: 4))
+                .accessibilityLabel(payLabel)
             }
         }
     }
@@ -568,9 +616,11 @@ struct PlayfulMesaView: View {
         let players = viewModel.players
         guard !players.isEmpty else { return }
         let currentIndex = players.firstIndex(where: { $0.id == activePlayer.id }) ?? 0
-        selectedPlayerId = players[(currentIndex + 1) % players.count].id
+        let next = players[(currentIndex + 1) % players.count]
+        selectedPlayerId = next.id
         HapticManager.selection()
         SoundManager.play(.buttonTap)
+        showToast("Vez de \(next.name)")
     }
 
     private func showToast(_ message: String) {
