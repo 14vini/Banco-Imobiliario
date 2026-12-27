@@ -73,6 +73,9 @@ enum AppTheme {
         .white
     }
     
+    /// Tinta secundária fixa para superfícies brancas 3D (independente do modo escuro do sistema).
+    static let inkSecondary = Color(red: 0.35, green: 0.38, blue: 0.45)
+    
     /// Bordas sutis adaptativas
     static var borderSubtle: Color {
         strokeBlack.opacity(0.18)

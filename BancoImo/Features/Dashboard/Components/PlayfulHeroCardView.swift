@@ -228,11 +228,11 @@ struct PlayfulHeroCardView: View {
                             
                             Text(p.name)
                                 .font(.system(size: 11.5, weight: isCurrent ? .black : .bold, design: .rounded))
-                                .foregroundStyle(isCurrent ? AppTheme.strokeBlack : Color.white)
+                                .foregroundStyle(AppTheme.strokeBlack)
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(isCurrent ? AppTheme.actionYellow : Color.white.opacity(0.18))
+                        .background(isCurrent ? AppTheme.actionYellow : Color.white.opacity(0.78))
                         .clipShape(Capsule())
                         .overlay(
                             Capsule().stroke(

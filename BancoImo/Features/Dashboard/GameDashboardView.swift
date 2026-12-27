@@ -285,6 +285,19 @@ struct GameDashboardView: View {
     
     /// Top Bar com status, cronômetro de partida, botão Desfazer, Dados, Extrato, Som, Configurações e Pausar
     private var topNavBar: some View {
+        Group {
+            if isPadLayout {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    topNavBarContent
+                }
+            } else {
+                topNavBarContent
+            }
+        }
+        .padding(.top, 2)
+    }
+    
+    private var topNavBarContent: some View {
         HStack(alignment: .center, spacing: isPadLayout ? 8 : 6) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("BANCO DIGITAL")
@@ -351,6 +364,7 @@ struct GameDashboardView: View {
                 )
             }
             .disabled(!viewModel.canUndo)
+            .accessibilityLabel("Desfazer última jogada")
             .keyboardShortcut("z", modifiers: .command)
             
             // Botão Mesa P2P / QR Code (iPad e iPhone)
@@ -489,6 +503,23 @@ struct GameDashboardView: View {
                             Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                         )
                 }
+            } else {
+                // Botão de Opções / Configurações da Mesa (iPhone)
+                Button {
+                    showSettingsSheet = true
+                    SoundManager.play(.buttonTap)
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(AppTheme.strokeBlack)
+                        .frame(width: 30, height: 30)
+                        .background(Color.white)
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
+                        )
+                }
+                .accessibilityLabel("Configurações da mesa")
             }
             
             // Botão "Pausar & Salvar" (iPad e iPhone)
@@ -509,21 +540,28 @@ struct GameDashboardView: View {
                 .padding(.horizontal, isPadLayout ? 10 : 0)
                 .padding(.vertical, isPadLayout ? 6 : 0)
                 .frame(width: isPadLayout ? nil : 30, height: isPadLayout ? nil : 30)
-                .overlay(
+                .background(
                     Group {
                         if isPadLayout {
                             Capsule().fill(Color.white)
-                                .overlay(Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth))
                         } else {
                             Circle().fill(Color.white)
-                                .overlay(Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth))
+                        }
+                    }
+                )
+                .overlay(
+                    Group {
+                        if isPadLayout {
+                            Capsule().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
+                        } else {
+                            Circle().stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.softOutlineWidth)
                         }
                     }
                 )
                 .shadow(color: Color.black.opacity(0.08), radius: 2, x: 0, y: 1)
             }
+            .accessibilityLabel("Pausar e salvar partida")
         }
-        .padding(.top, 2)
     }
     
     /// Console Primário de Ações do Jogador Ativo (2 Principais + 2 Secundários)
@@ -598,7 +636,7 @@ struct GameDashboardView: View {
                 Tactile3DButton(
                     faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.95)], startPoint: .top, endPoint: .bottom),
                     depthColor: AppTheme.actionWhiteDark,
-                    cornerRadius: 14,
+                    cornerRadius: AppTheme.Elevation.controlRadius - 2,
                     depth: 3.0,
                     strokeWidth: AppTheme.Elevation.softOutlineWidth,
                     highlightColor: Color.white.opacity(0.8),
@@ -622,7 +660,7 @@ struct GameDashboardView: View {
                 Tactile3DButton(
                     faceGradient: LinearGradient(colors: [Color.white, Color(white: 0.95)], startPoint: .top, endPoint: .bottom),
                     depthColor: AppTheme.actionWhiteDark,
-                    cornerRadius: 14,
+                    cornerRadius: AppTheme.Elevation.controlRadius - 2,
                     depth: 3.0,
                     strokeWidth: AppTheme.Elevation.softOutlineWidth,
                     highlightColor: Color.white.opacity(0.8),
@@ -811,7 +849,7 @@ struct GameDashboardView: View {
                         RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
                             .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
                     )
-                    .offset(y: 4)
+                    .offset(y: AppTheme.Elevation.cardDepth)
                 RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
                     .fill(Color.white)
                     .overlay(

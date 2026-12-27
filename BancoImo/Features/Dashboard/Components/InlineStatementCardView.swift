@@ -89,7 +89,7 @@ struct InlineStatementCardView: View {
             }
         }
         .padding(14)
-        .background(AppTheme.cardBackground)
+        .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous))
         .overlay(
             ZStack {
@@ -107,7 +107,7 @@ struct InlineStatementCardView: View {
                     RoundedRectangle(cornerRadius: AppTheme.Elevation.cardRadius, style: .continuous)
                         .stroke(AppTheme.strokeBlack, lineWidth: AppTheme.Elevation.outlineWidth)
                 )
-                .offset(y: 4)
+                .offset(y: AppTheme.Elevation.cardDepth)
         )
         .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 4)
     }
@@ -220,9 +220,9 @@ struct InlineStatementCardView: View {
                         
                         // Detalhe secundário sutil (apenas se for imóvel)
                         if let prop = tx.propertyName {
-                            Text(prop + (tx.newHousesCount ?? 0 > 0 ? " • \(tx.newHousesCount!)🏠" : ""))
+                            Text(prop + (((tx.newHousesCount ?? 0) > 0) ? " • \(tx.newHousesCount!) casas" : ""))
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundStyle(AppTheme.textSecondary)
+                                .foregroundStyle(AppTheme.inkSecondary)
                                 .lineLimit(1)
                         }
                     }
@@ -244,7 +244,7 @@ struct InlineStatementCardView: View {
                         
                         Text(tx.formattedTime)
                             .font(.system(size: 9, weight: .medium, design: .monospaced))
-                            .foregroundStyle(AppTheme.textSecondary)
+                            .foregroundStyle(AppTheme.inkSecondary)
                     }
                 }
                 .padding(.horizontal, 10)
@@ -260,7 +260,7 @@ struct InlineStatementCardView: View {
                     
                     Text(tx.subtitle)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppTheme.textPrimary)
+                        .foregroundStyle(AppTheme.strokeBlack)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
                     
@@ -308,7 +308,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(AppTheme.inkSecondary)
                 Text(tx.receiverName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -317,7 +317,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(AppTheme.inkSecondary)
                 Text("Banco")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -326,7 +326,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(AppTheme.inkSecondary)
                 Text(tx.senderName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -335,7 +335,7 @@ struct InlineStatementCardView: View {
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(AppTheme.inkSecondary)
                 Text(tx.receiverName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                 
@@ -349,10 +349,10 @@ struct InlineStatementCardView: View {
             case .initialBalance:
                 Text("Início")
                     .font(.system(size: 11, weight: .heavy))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(AppTheme.inkSecondary)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 8, weight: .black))
-                    .foregroundStyle(AppTheme.textSecondary)
+                    .foregroundStyle(AppTheme.inkSecondary)
                 Text(tx.receiverName ?? "Jogador")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
             }
@@ -391,7 +391,7 @@ struct InlineStatementCardView: View {
     private var emptyStateView: some View {
         Text("Nenhuma movimentação registrada")
             .font(.system(size: 12, weight: .bold, design: .rounded))
-            .foregroundStyle(AppTheme.textSecondary)
+            .foregroundStyle(AppTheme.inkSecondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
     }
@@ -414,7 +414,7 @@ struct InlineStatementCardView: View {
         case .salary, .bankDeposit: return AppTheme.actionGreen
         case .bankPayment, .houseBuild, .propertyPurchase, .propertyUnmortgage: return AppTheme.actionCoral
         case .transfer, .rentPayment, .propertySale: return AppTheme.strokeBlack
-        case .initialBalance, .houseSell, .propertyMortgage: return AppTheme.textSecondary
+        case .initialBalance, .houseSell, .propertyMortgage: return AppTheme.inkSecondary
         case .bankruptcy: return Color.gray
         }
     }

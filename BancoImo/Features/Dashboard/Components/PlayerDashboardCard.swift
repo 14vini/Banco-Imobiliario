@@ -130,5 +130,34 @@ struct PlayerDashboardCard: View {
             .shadow(color: Color.black.opacity(isSelected ? 0.08 : 0.02), radius: 3, y: 1.5)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            Button {
+                onQuickAddSalary()
+            } label: {
+                Label("Receber +2.000", systemImage: "plus.circle.fill")
+            }
+            
+            Button {
+                onOpenActions()
+            } label: {
+                Label("Movimentar / Pagar", systemImage: "dollarsign.arrow.circlepath")
+            }
+            
+            Divider()
+            
+            if player.isBankrupt {
+                Button {
+                    onToggleBankruptcy()
+                } label: {
+                    Label("Cancelar falência", systemImage: "checkmark.circle.fill")
+                }
+            } else {
+                Button(role: .destructive) {
+                    onToggleBankruptcy()
+                } label: {
+                    Label("Declarar falência", systemImage: "xmark.octagon.fill")
+                }
+            }
+        }
     }
 }
